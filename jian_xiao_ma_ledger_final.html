@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>簡小馬的記帳本</title>
+  <style>
+    :root {
+      --bg-cream: #FFFDF7;
+      --card-bg: #FFFFFF;
+      --mahjong-green: #0F6E43;
+      --mahjong-green-dark: #094D2E;
+      --red-tile: #C81E1E;
+      --red-tile-dark: #991212;
+      --gold: #D49B1A;
+      --gold-light: #FFF3CC;
+      --ink: #1A1A1A;
+      --muted: #555555;
+      --win-bg: #16A34A;
+      --lose-bg: #DC2626;
+      --border: #E5D7B5;
+      --nav-height: 82px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 calc(var(--nav-height) + 20px) 0;
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--ink);
+      font-size: 20px;
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+
+    /* 頂部發財招財橫幅 */
+    .header {
+      background: linear-gradient(135deg, var(--red-tile-dark) 0%, var(--red-tile) 55%, #B45309 100%);
+      color: #FFFBEB;
+      padding: 12px 14px;
+      border-bottom: 4px solid var(--gold);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+    }
+
+    .header-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tile-badge {
+      flex: 0 0 auto;
+      width: 54px;
+      height: 66px;
+      border-radius: 10px;
+      background: #FFFDF7;
+      border: 2px solid #D97706;
+      box-shadow: 0 4px 0 #92400E, 0 6px 10px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 900;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .tile-fa {
+      color: var(--mahjong-green);
+    }
+
+    .tile-zhong {
+      color: var(--red-tile);
+    }
+
+    .header-title-wrap {
+      flex: 1 1 auto;
+      min-width: 0;
+      text-align: center;
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #FFE58F;
+      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-sub {
+      margin: 3px 0 0 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: #FFFBEB;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 3px 10px rgba(180, 130, 20, 0.08);
+    }
+
+    .section-heading {
+      margin: 0 0 10px 0;
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--mahjong-green-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    /* 介面一：條列明細與下方記帳欄 */
+    .record-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .record-item {
+      border: 2px solid #EADDC0;
+      border-radius: 14px;
+      padding: 12px;
+      background: #FFFDF9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .record-main {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .record-date {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .record-detail {
+      margin-top: 4px;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .record-right {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .net-pill {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 20px;
+      font-weight: 900;
+      color: #FFFFFF;
+      white-space: nowrap;
+    }
+
+    .net-win {
+      background-color: var(--win-bg);
+    }
+
+    .net-lose {
+      background-color: var(--lose-bg);
+    }
+
+    .net-zero {
+      background-color: #6B7280;
+    }
+
+    .btn-del {
+      background: #FEE2E2;
+      color: #991B1B;
+      border: 1.5px solid #FCA5A5;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .empty-tip {
+      text-align: center;
+      padding: 24px 12px;
+      font-size: 19px;
+      font-weight: 700;
+      color: #666666;
+      background: #FAF6EC;
+      border-radius: 12px;
+      border: 1.5px dashed #D6C49E;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .field-label {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .input-box {
+      width: 100%;
+      height: 52px;
+      padding: 6px 10px;
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--ink);
+      background: #FFFFFF;
+      border: 2.5px solid #B9A377;
+      border-radius: 12px;
+    }
+
+    .input-box:focus {
+      outline: none;
+      border-color: var(--mahjong-green);
+      box-shadow: 0 0 0 3px rgba(15, 110, 67, 0.18);
+    }
+
+    .preview-bar {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--gold-light);
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 19px;
+      font-weight: 900;
+    }
+
+    .btn-submit {
+      margin-top: 12px;
+      width: 100%;
+      height: 58px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #15803D 0%, var(--mahjong-green-dark) 100%);
+      color: #FFFBEB;
+      font-size: 23px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #052E16;
+      white-space: nowrap;
+    }
+
+    .btn-submit:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #052E16;
+    }
+
+    /* 介面二：招財日曆（月份在年的下面） */
+    .cal-header {
+      background: linear-gradient(135deg, var(--red-tile-dark), var(--red-tile));
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .cal-nav-btn {
+      flex: 0 0 auto;
+      background: #FFFDF7;
+      color: var(--red-tile-dark);
+      border: 2px solid var(--gold);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 17px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      line-height: 1.1;
+    }
+
+    .cal-month-label {
+      flex: 1 1 auto;
+      text-align: center;
+      color: #FFE58F;
+      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+    }
+
+    .cal-year-part {
+      font-size: 18px;
+      white-space: nowrap;
+    }
+
+    .cal-month-part {
+      font-size: 23px;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .cal-weekday {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--mahjong-green-dark);
+      padding: 4px 0;
+      white-space: nowrap;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .cal-day {
+      min-height: 76px;
+      border: 1.5px solid #E5D7B5;
+      border-radius: 10px;
+      background: #FFFFFF;
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      min-width: 0;
+    }
+
+    .cal-day.empty {
+      background: #F9F6EE;
+      border-color: transparent;
+      cursor: default;
+    }
+
+    .cal-day.today {
+      border: 2.5px solid var(--red-tile);
+      background: #FFFBEB;
+    }
+
+    .day-num {
+      font-size: 17px;
+      font-weight: 900;
+      line-height: 1.1;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .day-capsule {
+      width: 100%;
+      padding: 3px 2px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #FFFFFF;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+
+    .day-detail-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #FFFDF7;
+      border: 2px solid var(--gold);
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    /* 介面三：每月總計 */
+    .month-picker-row {
+      margin-bottom: 14px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat-card {
+      border-radius: 14px;
+      padding: 14px;
+      border: 2px solid var(--border);
+      background: #FFFDF9;
+    }
+
+    .stat-label {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .stat-val {
+      margin-top: 6px;
+      font-size: 25px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .stat-full {
+      grid-column: 1 / -1;
+      text-align: center;
+      background: #FFF8E1;
+      border-color: var(--gold);
+    }
+
+    /* 底部三大分頁導覽列（鎖死不折行） */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      background: #FFFFFF;
+      border-top: 3px solid var(--gold);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      z-index: 100;
+      box-shadow: 0 -3px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 4px 2px;
+      min-width: 0;
+    }
+
+    .nav-btn.active {
+      background: #FEF3C7;
+    }
+
+    .nav-icon {
+      font-size: 24px;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .nav-text {
+      font-size: 18px;
+      font-weight: 900;
+      color: #333333;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nav-btn.active .nav-text {
+      color: var(--red-tile-dark);
+    }
+
+    @media (max-width: 480px) {
+      .form-grid-3 {
+        grid-template-columns: 1fr;
+      }
+      .header-title {
+        font-size: 22px;
+      }
+      .cal-year-part {
+        font-size: 16px;
+      }
+      .cal-month-part {
+        font-size: 21px;
+      }
+      .cal-nav-btn {
+        font-size: 16px;
+        padding: 7px 8px;
+      }
+      .nav-text {
+        font-size: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="tile-badge tile-fa">發</div>
+      <div class="header-title-wrap">
+        <h1 class="header-title">簡小馬的記帳本</h1>
+        <p class="header-sub">財神爺保佑・扣台費算真實淨值</p>
+      </div>
+      <div class="tile-badge tile-zhong">中</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 介面一：條列明細 + 下方記帳欄 -->
+    <section id="page-ledger" class="page active">
+      <div class="card">
+        <h2 class="section-heading">
+          <span>戰績條列明細</span>
+          <span id="record-count-badge" style="font-size:17px; color:#991212;">共 0 筆</span>
+        </h2>
+        <div id="record-list" class="record-list"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-heading"><span>新增今日戰績</span></h2>
+        <div class="field-group">
+          <label class="field-label" for="input-date">當天日期</label>
+          <input id="input-date" class="input-box" type="date" />
+        </div>
+
+        <div class="form-grid-3">
+          <div class="field-group">
+            <label class="field-label" for="input-lose">輸</label>
+            <input id="input-lose" class="input-box" type="number" inputmode="numeric" min="0" step="1" placeholder="0" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="input-win">贏</label>
+            <input id="input-win" class="input-box" type="number" inputmode="numeric" min="0" step="1" placeholder="0" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="input-fee">台費/東錢</label>
+            <input id="input-fee" class="input-box" type="number" inputmode="numeric" min="0" step="1" placeholder="0" />
+          </div>
+        </div>
+
+        <div class="preview-bar">
+          <span>扣台費後淨值：</span>
+          <span id="live-net-preview" style="font-size:22px;">$0</span>
+        </div>
+
+        <button id="btn-add-record" class="btn-submit" type="button">確認記帳</button>
+      </div>
+    </section>
+
+    <!-- 介面二：招財日曆（膠囊顯示輸贏淨值） -->
+    <section id="page-calendar" class="page">
+      <div class="card">
+        <div class="cal-header">
+          <button id="cal-prev" class="cal-nav-btn" type="button">◀ 上月</button>
+          <div id="cal-title" class="cal-month-label">
+            <span class="cal-year-part">2026年</span>
+            <span class="cal-month-part">12月</span>
+          </div>
+          <button id="cal-next" class="cal-nav-btn" type="button">下月 ▶</button>
+        </div>
+
+        <div class="cal-weekdays">
+          <div class="cal-weekday" style="color:#DC2626;">日</div>
+          <div class="cal-weekday">一</div>
+          <div class="cal-weekday">二</div>
+          <div class="cal-weekday">三</div>
+          <div class="cal-weekday">四</div>
+          <div class="cal-weekday">五</div>
+          <div class="cal-weekday" style="color:#0F6E43;">六</div>
+        </div>
+
+        <div id="cal-grid" class="cal-grid"></div>
+        <div id="cal-day-detail" class="day-detail-box">點選日曆上的日期，查看當天明細與台費。</div>
+      </div>
+    </section>
+
+    <!-- 介面三：每月總計 -->
+    <section id="page-summary" class="page">
+      <div class="card">
+        <h2 class="section-heading"><span>每月戰績總計</span></h2>
+        <div class="month-picker-row">
+          <input id="summary-month" class="input-box" type="month" aria-label="月份" />
+        </div>
+
+        <div class="summary-grid">
+          <div class="stat-card">
+            <div class="stat-label">本月總贏</div>
+            <div id="sum-win" class="stat-val" style="color:#15803D;">$0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">本月總輸</div>
+            <div id="sum-lose" class="stat-val" style="color:#DC2626;">$0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">本月花台費</div>
+            <div id="sum-fee" class="stat-val" style="color:#B45309;">$0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">打牌場次</div>
+            <div id="sum-count" class="stat-val" style="color:#1F2937;">0 場</div>
+          </div>
+          <div class="stat-card stat-full">
+            <div class="stat-label">本月最終淨值</div>
+            <div id="sum-net" class="stat-val" style="font-size:32px;">$0</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-target="page-ledger" type="button">
+      <span class="nav-icon">📝</span>
+      <span class="nav-text">記帳/明細</span>
+    </button>
+    <button class="nav-btn" data-target="page-calendar" type="button">
+      <span class="nav-icon">📅</span>
+      <span class="nav-text">招財日曆</span>
+    </button>
+    <button class="nav-btn" data-target="page-summary" type="button">
+      <span class="nav-icon">💰</span>
+      <span class="nav-text">每月總計</span>
+    </button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "jian_xiao_ma_mahjong_v1";
+
+    function formatMoney(num) {
+      const n = Number(num) || 0;
+      if (n > 0) return `+$${n.toLocaleString("zh-TW")}`;
+      if (n < 0) return `-$${Math.abs(n).toLocaleString("zh-TW")}`;
+      return "$0";
+    }
+
+    function formatAbsMoney(num) {
+      return `$${Math.abs(Number(num) || 0).toLocaleString("zh-TW")}`;
+    }
+
+    function getTodayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveRecords(records) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    let records = loadRecords();
+    const todayStr = getTodayStr();
+    let calYear = Number(todayStr.slice(0, 4));
+    let calMonth = Number(todayStr.slice(5, 7)) - 1;
+
+    const inputDate = document.getElementById("input-date");
+    const inputLose = document.getElementById("input-lose");
+    const inputWin = document.getElementById("input-win");
+    const inputFee = document.getElementById("input-fee");
+    const liveNetPreview = document.getElementById("live-net-preview");
+    const summaryMonth = document.getElementById("summary-month");
+
+    inputDate.value = todayStr;
+    summaryMonth.value = todayStr.slice(0, 7);
+
+    function calcNet(win, lose, fee) {
+      return (Number(win) || 0) - (Number(lose) || 0) - (Number(fee) || 0);
+    }
+
+    function updatePreview() {
+      const net = calcNet(inputWin.value, inputLose.value, inputFee.value);
+      liveNetPreview.textContent = formatMoney(net);
+      liveNetPreview.style.color = net > 0 ? "#15803D" : net < 0 ? "#DC2626" : "#374151";
+    }
+
+    [inputLose, inputWin, inputFee].forEach((el) => {
+      el.addEventListener("input", updatePreview);
+    });
+
+    document.getElementById("btn-add-record").addEventListener("click", () => {
+      const date = inputDate.value || getTodayStr();
+      const lose = Math.max(0, Number(inputLose.value) || 0);
+      const win = Math.max(0, Number(inputWin.value) || 0);
+      const fee = Math.max(0, Number(inputFee.value) || 0);
+      const net = calcNet(win, lose, fee);
+
+      records.unshift({
+        id: Date.now(),
+        date,
+        lose,
+        win,
+        fee,
+        net
+      });
+
+      saveRecords(records);
+      inputLose.value = "";
+      inputWin.value = "";
+      inputFee.value = "";
+      updatePreview();
+      renderAll();
+    });
+
+    function deleteRecord(id) {
+      records = records.filter((r) => r.id !== id);
+      saveRecords(records);
+      renderAll();
+    }
+
+    function renderLedger() {
+      const listEl = document.getElementById("record-list");
+      const badgeEl = document.getElementById("record-count-badge");
+      badgeEl.textContent = `共 ${records.length} 筆`;
+
+      if (records.length === 0) {
+        listEl.innerHTML = `<div class="empty-tip">目前還沒有戰績紀錄<br/>請在下方填寫日期、輸、贏與台費後按「確認記帳」</div>`;
+        return;
+      }
+
+      const sorted = [...records].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+      listEl.innerHTML = sorted
+        .map((r) => {
+          const pillClass = r.net > 0 ? "net-win" : r.net < 0 ? "net-lose" : "net-zero";
+          return `
+            <div class="record-item">
+              <div class="record-main">
+                <div class="record-date">${r.date}</div>
+                <div class="record-detail">贏 ${formatAbsMoney(r.win)} ／ 輸 ${formatAbsMoney(r.lose)} ／ 台費 ${formatAbsMoney(r.fee)}</div>
+              </div>
+              <div class="record-right">
+                <span class="net-pill ${pillClass}">${formatMoney(r.net)}</span>
+                <button class="btn-del" type="button" onclick="deleteRecord(${r.id})">刪除</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderCalendar() {
+      const titleEl = document.getElementById("cal-title");
+      const gridEl = document.getElementById("cal-grid");
+      const detailEl = document.getElementById("cal-day-detail");
+
+      titleEl.innerHTML = `
+        <span class="cal-year-part">${calYear}年</span>
+        <span class="cal-month-part">${calMonth + 1}月</span>
+      `;
+
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const ymPrefix = `${calYear}-${String(calMonth + 1).padStart(2, "0")}`;
+
+      const byDay = {};
+      records.forEach((r) => {
+        if (r.date.startsWith(ymPrefix)) {
+          const dayNum = Number(r.date.slice(8, 10));
+          if (!byDay[dayNum]) byDay[dayNum] = { net: 0, items: [] };
+          byDay[dayNum].net += r.net;
+          byDay[dayNum].items.push(r);
+        }
+      });
+
+      let html = "";
+      for (let i = 0; i < firstDay; i++) {
+        html += `<div class="cal-day empty"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const fullDate = `${ymPrefix}-${String(d).padStart(2, "0")}`;
+        const isToday = fullDate === todayStr;
+        const info = byDay[d];
+
+        let capsuleHtml = "";
+        if (info) {
+          const cls = info.net >= 0 ? "net-win" : "net-lose";
+          capsuleHtml = `<div class="day-capsule ${cls}">${formatMoney(info.net)}</div>`;
+        }
+
+        html += `
+          <div class="cal-day ${isToday ? "today" : ""}" data-date="${fullDate}">
+            <span class="day-num">${d}</span>
+            ${capsuleHtml}
+          </div>
+        `;
+      }
+
+      gridEl.innerHTML = html;
+
+      gridEl.querySelectorAll(".cal-day[data-date]").forEach((cell) => {
+        cell.addEventListener("click", () => {
+          const clickedDate = cell.getAttribute("data-date");
+          const dayItems = records.filter((r) => r.date === clickedDate);
+          if (dayItems.length === 0) {
+            detailEl.innerHTML = `<strong>${clickedDate}</strong>：當天無記帳紀錄。`;
+            return;
+          }
+          const dayNet = dayItems.reduce((sum, item) => sum + item.net, 0);
+          const dayFee = dayItems.reduce((sum, item) => sum + item.fee, 0);
+          const lines = dayItems
+            .map((it) => `• 贏 ${formatAbsMoney(it.win)} / 輸 ${formatAbsMoney(it.lose)} / 台費 ${formatAbsMoney(it.fee)} → 淨值 <strong>${formatMoney(it.net)}</strong>`)
+            .join("<br/>");
+          detailEl.innerHTML = `
+            <div><strong>${clickedDate}</strong> 當日淨值：<strong>${formatMoney(dayNet)}</strong>（台費共 ${formatAbsMoney(dayFee)}）</div>
+            <div style="margin-top:6px; font-size:16px; line-height:1.45;">${lines}</div>
+          `;
+        });
+      });
+    }
+
+    document.getElementById("cal-prev").addEventListener("click", () => {
+      calMonth -= 1;
+      if (calMonth < 0) {
+        calMonth = 11;
+        calYear -= 1;
+      }
+      renderCalendar();
+    });
+
+    document.getElementById("cal-next").addEventListener("click", () => {
+      calMonth += 1;
+      if (calMonth > 11) {
+        calMonth = 0;
+        calYear += 1;
+      }
+      renderCalendar();
+    });
+
+    function renderSummary() {
+      const targetYm = summaryMonth.value || todayStr.slice(0, 7);
+      const monthRecords = records.filter((r) => r.date.startsWith(targetYm));
+
+      const totalWin = monthRecords.reduce((s, r) => s + r.win, 0);
+      const totalLose = monthRecords.reduce((s, r) => s + r.lose, 0);
+      const totalFee = monthRecords.reduce((s, r) => s + r.fee, 0);
+      const totalNet = totalWin - totalLose - totalFee;
+
+      document.getElementById("sum-win").textContent = formatAbsMoney(totalWin);
+      document.getElementById("sum-lose").textContent = formatAbsMoney(totalLose);
+      document.getElementById("sum-fee").textContent = formatAbsMoney(totalFee);
+      document.getElementById("sum-count").textContent = `${monthRecords.length} 場`;
+
+      const netEl = document.getElementById("sum-net");
+      netEl.textContent = formatMoney(totalNet);
+      netEl.style.color = totalNet > 0 ? "#15803D" : totalNet < 0 ? "#DC2626" : "#1F2937";
+    }
+
+    summaryMonth.addEventListener("change", renderSummary);
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-target");
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+        document.getElementById(targetId).classList.add("active");
+        renderAll();
+      });
+    });
+
+    function renderAll() {
+      renderLedger();
+      renderCalendar();
+      renderSummary();
+    }
+
+    updatePreview();
+    renderAll();
+  </script>
+</body>
+</html>
