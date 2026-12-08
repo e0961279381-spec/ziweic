@@ -263,4 +263,550 @@ tr.tot td { background: #fef9c3; font-weight: 900; border-top: 2px solid #f59e0b
     <div style="font-weight:800;font-size:14px;">💾 資料備份與還原</div>
     <div class="row" style="gap:6px;">
       <button type="button" onclick="exportBackupJson()" style="font-size:11.5px;padding:5px 10px;border-radius:9px;border:1px solid #86efac;background:#dcfce7;color:#166534;font-weight:800;cursor:pointer;">⬇️ 匯出備份檔</button>
-      <button type="button" onclick="document.getElementById('importBackupInput').click()" style="font-size:11.5px;padding:5px 10px;border-radius:9px;border:1px solid #93c5fd;background:#eff6ff;
+      <button type="button" onclick="document.getElementById('importBackupInput').click()" style="font-size:11.5px;padding:5px 10px;border-radius:9px;border:1px solid #93c5fd;background:#eff6ff;color:#1d4ed8;font-weight:800;cursor:pointer;">⬆️ 匯入還原</button>
+      <input type="file" id="importBackupInput" accept=".json,application/json" style="display:none;" onchange="importBackupJson(event)">
+    </div>
+  </div>
+  <div id="backupStatus" style="font-size:11.5px;color:#967259;margin-top:6px;font-weight:700;">
+    🐾 目前版本儲存鍵值：<span id="curStorageKeyLabel"></span>｜空白版已清除預設工時紀錄與底薪。
+  </div>
+</div>
+<div class="cat-footer">🐾 喵～小薇今天也辛苦了，記得喝水跟伸懶腰喔！ 🐾</div>
+
+<script>
+const KEY_REC = 'lazy_cat_v39_blank_recs';
+const KEY_CFG = 'lazy_cat_v39_blank_cfg';
+const DEF_CFG = {
+  base: 0,
+  food: 3000,
+  night: 350,
+  nightBaseDays: 18,
+  hourly: 0,
+  rateMode: '134',
+  meal: 120,
+  deduct: 2305
+};
+const TW_HOLIDAYS = {
+  '2025-01-01': '元旦', '2025-01-27': '小年夜', '2025-01-28': '除夕', '2025-01-29': '初一', '2025-01-30': '初二', '2025-01-31': '初三',
+  '2025-02-28': '和平紀念日', '2025-04-03': '兒童節補假', '2025-04-04': '兒童/清明節', '2025-05-01': '勞動節',
+  '2025-05-30': '端午節補假', '2025-05-31': '端午節', '2025-09-29': '教師節補假', '2025-10-06': '中秋節', '2025-10-10': '國慶日',
+  '2025-10-24': '光復節補假', '2025-12-25': '行憲紀念日',
+  '2026-01-01': '元旦', '2026-02-16': '除夕', '2026-02-17': '初一', '2026-02-18': '初二', '2026-02-19': '初三', '2026-02-20': '初四',
+  '2026-02-27': '和平紀念日補假', '2026-02-28': '和平紀念日', '2026-04-03': '清明節補假', '2026-04-04': '兒童節', '2026-04-05': '清明節',
+  '2026-04-06': '清明節補假', '2026-05-01': '勞動節', '2026-06-19': '端午節', '2026-09-25': '中秋節', '2026-09-28': '教師節',
+  '2026-10-09': '國慶日補假', '2026-10-10': '國慶日', '2026-10-25': '光復節', '2026-10-26': '光復節補假', '2026-12-25': '行憲紀念日',
+  '2027-01-01': '元旦', '2027-02-05': '小年夜', '2027-02-06': '除夕', '2027-02-07': '初一', '2027-02-08': '初二', '2027-02-09': '初三',
+  '2027-02-10': '初四', '2027-02-28': '和平紀念日', '2027-04-04': '兒童節', '2027-04-05': '清明節', '2027-05-01': '勞動節',
+  '2027-06-09': '端午節', '2027-09-15': '中秋節', '2027-09-28': '教師節', '2027-10-10': '國慶日', '2027-10-25': '光復節', '2027-12-25': '行憲紀念日'
+};
+const CAT_QUOTES = [
+  '🐈‍⬛ 喵～小貓幫你盯緊每一筆加班與班別津貼了！',
+  '🐾 伸個懶腰～左右滑動月曆就能看上下期喔！',
+  '🐟 今天的罐罐預算算好了嗎？點日期就能直接改！',
+  '🧶 慢慢來沒關係，小貓陪你一起算清楚每一小時～'
+];
+const INIT_REC = [];
+
+function safeGet(k){ try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e) { return null; } }
+function safeSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
+function loadInitialRecs(){
+  const cur = safeGet(KEY_REC);
+  if (Array.isArray(cur)) return cur;
+  return INIT_REC.slice();
+}
+
+let recs = loadInitialRecs();
+let cfg = Object.assign({}, DEF_CFG, safeGet(KEY_CFG) || {});
+let activeCycle = '2026-12';
+let pickedDate = null;
+let slideDx = 0;
+let quoteIdx = 0;
+
+function saveRecs(){ safeSet(KEY_REC, recs); }
+function saveCfg(){
+  cfg = {
+    base: Number(document.getElementById('cBase').value) || 0,
+    food: Number(document.getElementById('cFood').value) || 0,
+    night: Number(document.getElementById('cNight').value) || 0,
+    nightBaseDays: Number(document.getElementById('cNightDays').value) || 18,
+    hourly: Number(document.getElementById('cHourly').value) || 0,
+    rateMode: document.getElementById('cRateMode').value || '134',
+    meal: Number(document.getElementById('cMeal').value) || 0,
+    deduct: Number(document.getElementById('cDeduct').value) || 0
+  };
+  safeSet(KEY_CFG, cfg);
+  render();
+}
+function resetCfg(){
+  cfg = Object.assign({}, DEF_CFG);
+  safeSet(KEY_CFG, cfg);
+  render();
+}
+function rotateCatQuote(){
+  const el = document.getElementById('catMoodQuote');
+  if (!el) return;
+  quoteIdx = (quoteIdx + 1) % CAT_QUOTES.length;
+  el.textContent = CAT_QUOTES[quoteIdx];
+}
+function switchPane(p){
+  ['cal','ym','slip'].forEach(k => {
+    document.getElementById('t_'+k).classList.toggle('on', k===p);
+    document.getElementById('p_'+k).classList.toggle('on', k===p);
+  });
+  rotateCatQuote();
+}
+function fmtDate(y, m, d){ return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
+function getHolidayName(dStr){ return TW_HOLIDAYS[dStr] || ''; }
+function isHolidayOrWeekend(dStr, dt){
+  const dow = dt.getDay();
+  return dow === 0 || dow === 6 || Boolean(TW_HOLIDAYS[dStr]);
+}
+function getCycleOf(dStr){
+  const [y, m, d] = dStr.split('-').map(Number);
+  if (d >= 11){
+    const nm = m === 12 ? 1 : m + 1;
+    const ny = m === 12 ? y + 1 : y;
+    return `${ny}-${String(nm).padStart(2,'0')}`;
+  }
+  return `${y}-${String(m).padStart(2,'0')}`;
+}
+function shiftCycleStr(cStr, delta){
+  const [y, m] = cStr.split('-').map(Number);
+  const dt = new Date(y, m - 1 + delta, 1);
+  return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}`;
+}
+function getCycleRange(cStr){
+  const [y, m] = cStr.split('-').map(Number);
+  const pm = m === 1 ? 12 : m - 1;
+  const py = m === 1 ? y - 1 : y;
+  return { start: new Date(py, pm - 1, 11), end: new Date(y, m - 1, 10), label: `${py}/${pm}/11～${y}/${m}/10` };
+}
+function onSelectCycle(){ activeCycle = document.getElementById('cSel').value; pickedDate = null; slideDx = 0; render(); }
+function stepCycle(delta){ activeCycle = shiftCycleStr(activeCycle, delta); pickedDate = null; slideDx = delta > 0 ? 28 : -28; rotateCatQuote(); render(); }
+
+(function initSwipe(){
+  const card = document.getElementById('calSwipeCard');
+  let startX = 0, startY = 0, tracking = false;
+  card.addEventListener('touchstart', function(e){
+    if (!e.touches || e.touches.length !== 1) return;
+    startX = e.touches[0].clientX; startY = e.touches[0].clientY; tracking = true;
+  }, { passive: true });
+  card.addEventListener('touchend', function(e){
+    if (!tracking || !e.changedTouches || e.changedTouches.length !== 1) return;
+    tracking = false;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.3){
+      if (dx < 0) stepCycle(1); else stepCycle(-1);
+    }
+  }, { passive: true });
+})();
+
+(function initSlipSwipe(){
+  const slipEl = document.getElementById('slipView');
+  if (!slipEl) return;
+  let startX = 0, startY = 0, tracking = false;
+  slipEl.addEventListener('touchstart', function(e){
+    if (!e.touches || e.touches.length !== 1) return;
+    startX = e.touches[0].clientX; startY = e.touches[0].clientY; tracking = true;
+  }, { passive: true });
+  slipEl.addEventListener('touchend', function(e){
+    if (!tracking || !e.changedTouches || e.changedTouches.length !== 1) return;
+    tracking = false;
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+    if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.3){
+      if (dx < 0) stepCycle(1); else stepCycle(-1);
+    }
+  }, { passive: true });
+})();
+
+function isTyphoonRecord(r){
+  if (r && r.typhoonOff) return true;
+  const txt = `${(r && r.memo) || ''} ${(r && r.raw) || ''}`;
+  return txt.includes('颱風假');
+}
+function isOnTimeRecord(r){
+  if (r && r.onTime) return true;
+  const txt = `${(r && r.memo) || ''} ${(r && r.raw) || ''}`;
+  return txt.includes('準');
+}
+function isQuickSickRecord(r){
+  if (r && r.sickOff) return true;
+  const txt = `${(r && r.memo) || ''} ${(r && r.raw) || ''}`;
+  return txt.trim() === '病假';
+}
+function isQuickSpecialRecord(r){
+  if (r && typeof r.spQuick === 'boolean') return r.spQuick;
+  const txt = `${(r && r.memo) || ''} ${(r && r.raw) || ''}`;
+  return txt.trim() === '特休' && Number(r && r.lv) === 8;
+}
+
+function applyQuickShortcut(dStr, kind){
+  const otInp = document.getElementById('eOt');
+  const mnInp = document.getElementById('eMinusOt');
+  const lvInp = document.getElementById('eLv');
+  const psInp = document.getElementById('ePaidSick');
+  const hsInp = document.getElementById('eHalfSick');
+  const mmInp = document.getElementById('eMemo');
+  const okHid = document.getElementById('eOnTimeFlag');
+  const tyHid = document.getElementById('eTyphoon');
+  if (!otInp || !lvInp || !psInp || !hsInp || !mmInp || !okHid || !tyHid) return;
+  if (kind === 'ontime'){
+    otInp.value = 0; if (mnInp) mnInp.value = 0; lvInp.value = 0; psInp.value = 0; hsInp.value = 0;
+    okHid.value = '1'; tyHid.value = '0'; mmInp.value = '準時';
+    saveDay(dStr, false, true);
+  } else if (kind === 'special'){
+    otInp.value = 0; if (mnInp) mnInp.value = 0; lvInp.value = 8; psInp.value = 0; hsInp.value = 0;
+    okHid.value = '0'; tyHid.value = '0'; mmInp.value = '特休';
+    saveDay(dStr, false, false, false, true);
+  } else if (kind === 'sick'){
+    otInp.value = 0; if (mnInp) mnInp.value = 0; lvInp.value = 0; psInp.value = 0; hsInp.value = 0;
+    okHid.value = '0'; tyHid.value = '0'; mmInp.value = '病假';
+    saveDay(dStr, false, false, true);
+  } else if (kind === 'typhoon'){
+    otInp.value = 0; if (mnInp) mnInp.value = 0; lvInp.value = 0; psInp.value = 0; hsInp.value = 0;
+    okHid.value = '0'; tyHid.value = '1'; mmInp.value = '颱風假';
+    saveDay(dStr, true, false);
+  }
+}
+
+function pickDate(dStr){
+  pickedDate = dStr;
+  const dt = new Date(dStr + 'T12:00:00');
+  const wdName = ['日','一','二','三','四','五','六'][dt.getDay()];
+  const holName = getHolidayName(dStr);
+  const dayRecs = recs.filter(r => r.d === dStr);
+  const ot = dayRecs.reduce((a,b) => a + (b.ot||0), 0);
+  const minusOt = dayRecs.reduce((a,b) => a + (b.minusOt||0), 0);
+  const lv = dayRecs.reduce((a,b) => a + (b.lv||0), 0);
+  const paidSick = dayRecs.reduce((a,b) => a + (b.paidSick||0), 0);
+  const halfSick = dayRecs.reduce((a,b) => a + (b.halfSick||0), 0);
+  const isTy = dayRecs.some(isTyphoonRecord);
+  const isSpQuick = dayRecs.some(isQuickSpecialRecord);
+  const isOk = !isTy && ot === 0 && dayRecs.some(isOnTimeRecord);
+  const memo = dayRecs.map(b => b.memo).filter(Boolean).join(' / ');
+
+  document.getElementById('calEditor').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+      <div style="font-weight:800;font-size:14px;">🐱 ${dStr}（週${wdName}${holName ? ' · 🎌 '+holName : ''}）記帳中</div>
+      ${dayRecs.length > 0 ? `<button type="button" onclick="clearDay('${dStr}')" style="font-size:11px;padding:3px 8px;border-radius:8px;border:1px solid #fca5a5;background:#fee2e2;color:#b91c1c;cursor:pointer;">清空當日</button>` : ''}
+    </div>
+    <div class="quick-bar">
+      <button type="button" class="q-btn ok ${isOk?'active':''}" onclick="applyQuickShortcut('${dStr}','ontime')">😺 準時</button>
+      <button type="button" class="q-btn sp" onclick="applyQuickShortcut('${dStr}','special')">🌿 特休</button>
+      <button type="button" class="q-btn sk" onclick="applyQuickShortcut('${dStr}','sick')">🩺 病假</button>
+      <button type="button" class="q-btn ty" onclick="applyQuickShortcut('${dStr}','typhoon')">🌀 颱風假</button>
+    </div>
+    <div class="ed-grid">
+      <div class="ed-field"><label>🔥 加班時數 +H</label><input type="number" step="0.5" min="0" id="eOt" value="${ot}"></div>
+      <div class="ed-field"><label>➖ 欠時數 -H</label><input type="number" step="0.5" min="0" id="eMinusOt" value="${minusOt}"></div>
+      <div class="ed-field"><label>🌿 特休時數（H）</label><input type="number" step="0.5" min="0" id="eLv" value="${lv}"></div>
+      <div class="ed-field"><label>🩺 全薪病假（H）</label><input type="number" step="0.5" min="0" id="ePaidSick" value="${paidSick}"></div>
+      <div class="ed-field"><label>💊 半薪病假（H）</label><input type="number" step="0.5" min="0" id="eHalfSick" value="${halfSick}"></div>
+      <div class="ed-field"><label>📝 備註</label><input type="text" id="eMemo" value="${esc(memo)}"></div>
+    </div>
+    <input type="hidden" id="eTyphoon" value="${isTy ? '1' : '0'}">
+    <input type="hidden" id="eOnTimeFlag" value="${isOk ? '1' : '0'}">
+    <input type="hidden" id="eSpQuick" value="${isSpQuick ? '1' : '0'}">
+    <div class="row" style="margin-top:10px;">
+      <button type="button" class="btn" id="btnSaveDay" onclick="saveDay('${dStr}')">🐾 儲存並同步小貓薪資</button>
+      <span id="saveToast" style="display:none;background:#dcfce7;color:#15803d;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:800;">🐾 喵～已儲存並同步薪資！</span>
+    </div>
+  `;
+  const bSave = document.getElementById('btnSaveDay');
+  if (bSave) bSave.onclick = function(){ saveDay(dStr); };
+  slideDx = 0;
+  const kLbl = document.getElementById('curStorageKeyLabel');
+  if (kLbl) kLbl.textContent = KEY_REC;
+  renderCalendarGrid();
+}
+
+function saveDay(dStr, forceTyphoon, forceOnTime, forceSick, forceSpQuick){
+  const ot = parseFloat(document.getElementById('eOt').value) || 0;
+  const minusOt = parseFloat(document.getElementById('eMinusOt').value) || 0;
+  const lv = parseFloat(document.getElementById('eLv').value) || 0;
+  const paidSick = parseFloat(document.getElementById('ePaidSick').value) || 0;
+  const halfSick = parseFloat(document.getElementById('eHalfSick').value) || 0;
+  const onTimeFlagEl = document.getElementById('eOnTimeFlag');
+  const spQuickEl = document.getElementById('eSpQuick');
+  const onTimeChecked = (typeof forceOnTime === 'boolean') ? forceOnTime : (onTimeFlagEl ? onTimeFlagEl.value === '1' : false);
+  let memo = document.getElementById('eMemo').value.trim();
+  const typhoonOff = (typeof forceTyphoon === 'boolean') ? forceTyphoon : (memo.includes('颱風假') || document.getElementById('eTyphoon').value === '1');
+  const sickOff = (typeof forceSick === 'boolean') ? forceSick : (!typhoonOff && ot === 0 && paidSick === 0 && halfSick === 0 && memo === '病假');
+  const spQuick = (typeof forceSpQuick === 'boolean') ? forceSpQuick : (!typhoonOff && !sickOff && lv === 8 && (spQuickEl ? spQuickEl.value === '1' : memo === '特休'));
+  const onTime = !typhoonOff && !sickOff && ot === 0 && (onTimeChecked || memo.includes('準'));
+  if (onTime && !memo) memo = '準時';
+  if (sickOff && !memo) memo = '病假';
+  if (spQuick && !memo) memo = '特休';
+  const dt = new Date(dStr + 'T12:00:00');
+  const isHolOrWknd = isHolidayOrWeekend(dStr, dt);
+  recs = recs.filter(r => r.d !== dStr);
+  if (ot > 0 || minusOt > 0 || lv > 0 || paidSick > 0 || halfSick > 0 || typhoonOff || sickOff || spQuick || onTime || memo){
+    recs.push({ id: 'd_' + dStr + '_' + Date.now(), d: dStr, raw: memo, tp: isHolOrWknd ? 'restday' : 'weekday', ot, minusOt, lv, paidSick, halfSick, typhoonOff, sickOff, spQuick, onTime, memo });
+  }
+  saveRecs();
+  render();
+  pickDate(dStr);
+  const st = document.getElementById('saveToast');
+  if (st){ st.style.display = 'inline-block'; setTimeout(() => { if (st) st.style.display = 'none'; }, 2000); }
+}
+
+function clearDay(dStr){
+  recs = recs.filter(r => r.d !== dStr);
+  saveRecs();
+  render();
+  pickDate(dStr);
+  const st = document.getElementById('saveToast');
+  if (st){ st.style.display = 'inline-block'; setTimeout(() => { if (st) st.style.display = 'none'; }, 2000); }
+}
+
+function calcPayroll(list){
+  const r1 = cfg.rateMode === 'frac' ? (4/3) : 1.34;
+  const r2 = cfg.rateMode === 'frac' ? (5/3) : 1.67;
+  const r3 = cfg.rateMode === 'frac' ? (8/3) : 2.67;
+  let wkOt = 0, rdOt = 0, minusOtSum = 0, wkPay = 0, rdPay = 0, mealCnt = 0, nightPay = 0, nightDaysSum = 0, halfSickH = 0, paidSickH = 0, lvH = 0, tyDays = 0, okDays = 0;
+  const byDate = {};
+  list.forEach(r => (byDate[r.d] = byDate[r.d] || []).push(r));
+  const rng = getCycleRange(activeCycle);
+  const cur = new Date(rng.start.getTime());
+  while (cur <= rng.end){
+    const dStr = fmtDate(cur.getFullYear(), cur.getMonth() + 1, cur.getDate());
+    const arr = byDate[dStr] || [];
+    const isTy = arr.some(isTyphoonRecord);
+    if (isTy) tyDays += 1;
+    const isHolOrWknd = isHolidayOrWeekend(dStr, cur);
+    const isQkSick = arr.some(isQuickSickRecord);
+    const dayOt = arr.reduce((a,b) => a + (b.ot||0), 0);
+    const dayOnTime = !isTy && !isQkSick && dayOt === 0 && arr.some(isOnTimeRecord);
+    if (dayOnTime) okDays += 1;
+    const dayLeave = arr.reduce((a,b) => a + (b.lv||0) + (b.paidSick||0) + (b.halfSick||0), 0);
+    if (!isHolOrWknd && !isTy && !isQkSick && dayLeave < 8){
+      const ratio = Math.max(0, 8 - dayLeave) / 8;
+      nightPay += cfg.night * ratio;
+      nightDaysSum += ratio;
+    }
+    cur.setDate(cur.getDate() + 1);
+  }
+  nightPay = Math.round(nightPay);
+  nightDaysSum = Math.round(nightDaysSum * 100) / 100;
+  const autoHourly = Math.round(((cfg.base + cfg.food + nightPay) / 240) * 100) / 100;
+  const hourly = cfg.hourly > 0 ? cfg.hourly : autoHourly;
+  list.forEach(r => {
+    lvH += (r.lv || 0);
+    paidSickH += (r.paidSick || 0);
+    halfSickH += (r.halfSick || 0);
+    minusOtSum += (r.minusOt || 0);
+    const dt = new Date(r.d + 'T12:00:00');
+    const isHolOrWknd = isHolidayOrWeekend(r.d, dt);
+    const h = r.ot || 0;
+    if (isHolOrWknd){
+      rdOt += h;
+      const h1 = Math.min(h, 2), h2 = Math.min(Math.max(0, h - 2), 6), h3 = Math.max(0, h - 8);
+      rdPay += Math.round(hourly * (h1*r1 + h2*r2 + h3*r3));
+      if (h >= 10) mealCnt += 2; else if (h >= 4) mealCnt += 1;
+    } else {
+      wkOt += h;
+      const h1 = Math.min(h, 2), h2 = Math.max(0, h - 2);
+      wkPay += Math.round(hourly * (h1*r1 + h2*r2));
+      if (h >= 2) mealCnt += 1;
+    }
+  });
+  const sickDed = Math.round(((cfg.base + cfg.food) / 240) * halfSickH * 0.5);
+  const totOt = wkOt + rdOt;
+  const totOtPay = wkPay + rdPay;
+  const freeHrs = Math.min(46, totOt);
+  const taxHrs = Math.max(0, totOt - 46);
+  let taxOtPay = 0, freeOtPay = totOtPay;
+  if (totOt > 46){
+    taxOtPay = Math.round(totOtPay * (taxHrs / totOt));
+    freeOtPay = totOtPay - taxOtPay;
+  }
+  const mealPay = mealCnt * cfg.meal;
+  const taxableSum = cfg.base + nightPay + taxOtPay + mealPay - sickDed;
+  const taxFreeSum = cfg.food + freeOtPay;
+  const net = taxableSum + taxFreeSum - cfg.deduct;
+  return { hourly, wkOt, rdOt, minusOtSum, totOt, lvH, paidSickH, halfSickH, tyDays, okDays, sickDed, nightPay, nightDaysSum, mealCnt, mealPay, freeHrs, taxHrs, freeOtPay, taxOtPay, taxableSum, taxFreeSum, net };
+}
+
+function renderCalendarGrid(){
+  const rng = getCycleRange(activeCycle);
+  document.getElementById('calHeading').textContent = `🐾 ${rng.label}`;
+  const grid = document.getElementById('calGrid');
+  grid.classList.remove('grid-anim');
+  if (slideDx !== 0){
+    grid.style.setProperty('--slide-dx', slideDx + 'px');
+    void grid.offsetWidth;
+    grid.classList.add('grid-anim');
+  }
+  let html = ['日','一','二','三','四','五','六'].map((d,i) => `<div class="dow ${i===0||i===6?'wknd':''}">${d}</div>`).join('');
+  const startDow = rng.start.getDay();
+  for (let i = 0; i < startDow; i++) html += `<div class="day empty"></div>`;
+  const cur = new Date(rng.start.getTime());
+  while (cur <= rng.end){
+    const y = cur.getFullYear(), m = cur.getMonth() + 1, d = cur.getDate();
+    const dStr = fmtDate(y, m, d);
+    const isWknd = cur.getDay() === 0 || cur.getDay() === 6;
+    const holName = getHolidayName(dStr);
+    const isHolOrWknd = isWknd || Boolean(holName);
+    const dr = recs.filter(r => r.d === dStr);
+    const ot = dr.reduce((a,b) => a + (b.ot||0), 0);
+    const mn = dr.reduce((a,b) => a + (b.minusOt||0), 0);
+    const lv = dr.reduce((a,b) => a + (b.lv||0), 0);
+    const pSick = dr.reduce((a,b) => a + (b.paidSick||0), 0);
+    const hSick = dr.reduce((a,b) => a + (b.halfSick||0), 0);
+    const isTy = dr.some(isTyphoonRecord);
+    const isOk = !isTy && ot === 0 && dr.some(isOnTimeRecord);
+    const memoText = dr.map(b => b.memo).filter(Boolean).join(' / ');
+    const isQkSick = dr.some(isQuickSickRecord);
+    const isQkSp = dr.some(isQuickSpecialRecord);
+    let tags = '';
+    if (holName) tags += `<div class="b-hol">🎌${esc(holName)}</div>`;
+    if (ot > 0) tags += `<div class="${isHolOrWknd?'b-rd':'b-ot'}">+${ot}H</div>`;
+    if (isOk) tags += `<div class="b-ok">😺 準時</div>`;
+    if (mn > 0) tags += `<div class="b-mn">-${mn}H</div>`;
+    if (isQkSp) tags += `<div class="b-sp">🌿 特休</div>`;
+    else if (lv > 0) tags += `<div class="b-sp">🌿 特休 ${lv}H</div>`;
+    if (isQkSick) tags += `<div class="b-sk">🩺 病假</div>`;
+    if (pSick > 0) tags += `<div class="b-sk">🩺 全薪病假 ${pSick}H</div>`;
+    if (hSick > 0) tags += `<div class="b-sk">💊 半薪病假 ${hSick}H</div>`;
+    if (isTy) tags += `<div class="b-ty">🌀 颱風假</div>`;
+    if (memoText && memoText !== '準' && memoText !== '準時' && memoText !== '特休' && memoText !== '病假' && memoText !== '颱風假'){
+      tags += `<div class="b-memo-txt">${esc(memoText)}</div>`;
+    }
+    const mTag = (d === 11 || d === 1) ? `<span class="d-m">${m}月</span>` : '';
+    const bgClass = holName ? 'hol-bg' : (isWknd ? 'wknd-bg' : '');
+    html += `<div class="day ${bgClass} ${pickedDate===dStr?'sel':''}" onclick="pickDate('${dStr}')"><div class="d-top"><span>${d}</span>${mTag}</div>${tags}</div>`;
+    cur.setDate(cur.getDate() + 1);
+  }
+  grid.innerHTML = html;
+}
+
+function render(){
+  document.getElementById('cBase').value = cfg.base;
+  document.getElementById('cFood').value = cfg.food;
+  document.getElementById('cNight').value = cfg.night;
+  document.getElementById('cNightDays').value = cfg.nightBaseDays || 18;
+  document.getElementById('cHourly').value = cfg.hourly;
+  document.getElementById('cRateMode').value = cfg.rateMode || '134';
+  document.getElementById('cMeal').value = cfg.meal;
+  document.getElementById('cDeduct').value = cfg.deduct;
+
+  const sel = document.getElementById('cSel');
+  const cSet = new Set(['2026-10','2026-11','2026-12','2027-01', activeCycle]);
+  recs.forEach(r => cSet.add(getCycleOf(r.d)));
+  sel.innerHTML = Array.from(cSet).sort().map(c => `<option value="${c}" ${c===activeCycle?'selected':''}>${getCycleRange(c).label}</option>`).join('');
+
+  const list = recs.filter(r => getCycleOf(r.d) === activeCycle);
+  const p = calcPayroll(list);
+  document.getElementById('qPill').textContent = `🐾 已報 ${p.totOt} / 46H`;
+  document.getElementById('qPill').style.background = p.totOt > 46 ? '#ef4444' : (p.totOt >= 40 ? '#f59e0b' : '#22c55e');
+  document.getElementById('topNet').textContent = `🐟 實領：${p.net.toLocaleString()} 元`;
+  document.getElementById('calNetInline').textContent = `🐟 當期實領：${p.net.toLocaleString()} 元`;
+  const kLbl = document.getElementById('curStorageKeyLabel');
+  if (kLbl) kLbl.textContent = KEY_REC;
+
+  renderCalendarGrid();
+
+  const ym = {};
+  recs.forEach(r => {
+    const k = r.d.slice(0,7);
+    if (!ym[k]) ym[k] = { wk:0, rd:0, mn:0 };
+    const dt = new Date(r.d + 'T12:00:00');
+    const isHolOrWknd = isHolidayOrWeekend(r.d, dt);
+    if (isHolOrWknd) ym[k].rd += (r.ot||0); else ym[k].wk += (r.ot||0);
+    ym[k].mn += (r.minusOt||0);
+  });
+  let tWk = 0, tRd = 0, tMn = 0;
+  document.getElementById('ymBody').innerHTML = Object.keys(ym).sort().map(k => {
+    const v = ym[k]; tWk += v.wk; tRd += v.rd; tMn += v.mn;
+    return `<tr style="cursor:pointer;" onclick="jumpYm('${k}')"><td><b>🐱 ${k.replace('-','/')}</b></td><td>${v.wk}H</td><td>${v.rd}H</td><td style="color:#2563eb;">-${v.mn}H</td><td><b>${v.wk+v.rd+v.mn}H</b></td></tr>`;
+  }).join('') + `<tr class="tot"><td>🐾 全部合計</td><td>${tWk}H</td><td>${tRd}H</td><td>-${tMn}H</td><td>${tWk+tRd+tMn}H</td></tr>`;
+
+  const nightDays = String(p.nightDaysSum).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+  document.getElementById('slipView').innerHTML = `
+    <div class="slip-top">
+      <span>🐟 ${activeCycle.replace('-','/')} 小貓預估薪資單</span>
+      <span class="slip-badge">時薪 ${p.hourly} 元</span>
+    </div>
+    <div class="sec-bar sec-org"><span>🔥 應稅薪資（合計）</span><span>${p.taxableSum.toLocaleString()}</span></div>
+    <div class="s-row"><span>底薪：</span><span class="s-val">${cfg.base.toLocaleString()}</span></div>
+    <div class="s-row"><span>班別津貼（工作日出勤 ${nightDays} 天）：</span><span class="s-val">${p.nightPay.toLocaleString()}</span></div>
+    <div class="s-row"><span>應稅加班費（超額 ${p.taxHrs} H）：</span><span class="s-val">${p.taxOtPay.toLocaleString()}</span></div>
+    <div class="s-row"><span>應稅誤餐費（${p.mealCnt} 筆）：</span><span class="s-val">${p.mealPay.toLocaleString()}</span></div>
+    <div class="s-row"><span>半薪病假扣薪（${p.halfSickH} H）：</span><span class="s-val s-neg">-${p.sickDed.toLocaleString()}</span></div>
+    <div class="sec-bar sec-grn"><span>🌿 免稅薪資（合計）</span><span>${p.taxFreeSum.toLocaleString()}</span></div>
+    <div class="s-row"><span>伙食津貼：</span><span class="s-val">${cfg.food.toLocaleString()}</span></div>
+    <div class="s-row"><span>免稅加班費（額度內 ${p.freeHrs} H）：</span><span class="s-val">${p.freeOtPay.toLocaleString()}</span></div>
+    <div class="sec-bar sec-red"><span>🧶 代付代扣（合計）</span><span>-${cfg.deduct.toLocaleString()}</span></div>
+    <div class="s-row"><span>福利金 / 勞保 / 健保：</span><span class="s-val s-neg">-${cfg.deduct.toLocaleString()}</span></div>
+    <div class="net-card" style="gap:10px;align-items:center;">
+      <div style="min-width:0;flex:1;">
+        <div style="font-weight:900;font-size:13px;color:#1e3a5f;">🐈‍⬛ 預估實領總額（應稅＋免稅－代扣）</div>
+        <div style="font-size:11px;color:#4b5563;margin-top:5px;line-height:1.5;font-weight:700;">
+          <div>準時 ${p.okDays}天 ｜ 平日 ${p.wkOt}H ｜ 假日 ${p.rdOt}H ｜ 欠 -${p.minusOtSum}H</div>
+          <div>特休 ${p.lvH}H ｜ 病假 ${p.paidSickH + p.halfSickH}H ｜ 颱風 ${p.tyDays}天</div>
+        </div>
+      </div>
+      <div class="net-amt" style="white-space:nowrap;flex-shrink:0;">${p.net.toLocaleString()} 元</div>
+    </div>
+  `;
+}
+
+function jumpYm(ym){ activeCycle = ym; pickedDate = null; slideDx = 0; render(); switchPane('cal'); }
+function esc(s){ return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function setBackupStatus(msg, isErr){
+  const el = document.getElementById('backupStatus');
+  if (!el) return;
+  const keySpan = `<span style="color:#b45309;">${KEY_REC}</span>`;
+  el.innerHTML = (isErr ? `<span style="color:#dc2626;font-weight:900;">⚠️ ${esc(msg)}</span>` : `<span style="color:#15803d;font-weight:900;">🐾 ${esc(msg)}</span>`) + `（目前鍵值：${keySpan}）`;
+}
+function exportBackupJson(){
+  try {
+    const payload = { app: '小薇慵懶貓咪薪資助手', version: 'v39-blank', exportedAt: new Date().toISOString(), sourceKey: KEY_REC, cfg: cfg, recs: recs };
+    const jsonStr = JSON.stringify(payload, null, 2);
+    const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const stamp = new Date().toISOString().slice(0,10);
+    a.href = url;
+    a.download = `小薇薪資助手空白版備份-${stamp}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    setBackupStatus(`已匯出 ${recs.length} 筆排班/薪資紀錄與參數設定！`, false);
+  } catch(e) {
+    setBackupStatus('匯出失敗，請改用瀏覽器一般模式再試一次。', true);
+  }
+}
+function importBackupJson(evt){
+  const file = evt && evt.target && evt.target.files && evt.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e){
+    try {
+      const parsed = JSON.parse(String(e.target.result || '{}'));
+      const incomingRecs = Array.isArray(parsed.recs) ? parsed.recs : (Array.isArray(parsed) ? parsed : null);
+      if (!incomingRecs){ setBackupStatus('備份檔格式不正確，找不到紀錄陣列。', true); return; }
+      recs = incomingRecs;
+      if (parsed.cfg && typeof parsed.cfg === 'object'){
+        cfg = Object.assign({}, DEF_CFG, parsed.cfg);
+        safeSet(KEY_CFG, cfg);
+      }
+      saveRecs();
+      render();
+      setBackupStatus(`已還原 ${recs.length} 筆紀錄與參數設定！`, false);
+    } catch(err) {
+      setBackupStatus('無法讀取備份檔，請確認是否為有效的 .json 備份檔。', true);
+    } finally {
+      evt.target.value = '';
+    }
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+render();
+</script>
+</body>
+</html>
