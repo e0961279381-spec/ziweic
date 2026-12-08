@@ -1174,7 +1174,7 @@ function render(){
     return `<tr style="cursor:pointer;" onclick="jumpYm('${k}')"><td><b>🐱 ${k.replace('-','/')}</b></td><td>${v.wk}H</td><td>${v.rd}H</td><td style="color:#2563eb;">-${v.mn}H</td><td><b>${v.wk+v.rd+v.mn}H</b></td></tr>`;
   }).join('') + `<tr class="tot"><td>🐾 全部合計</td><td>${tWk}H</td><td>${tRd}H</td><td>-${tMn}H</td><td>${tWk+tRd+tMn}H</td></tr>`;
 
-  const nightDays = cfg.night > 0 ? String(p.nightDaysSum).replace(/\.?0+$/, '') : '0';
+  const nightDays = cfg.night > 0 ? String(p.nightDaysSum).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '') : '0';
   document.getElementById('slipView').innerHTML = `
     <div class="slip-top">
       <span>🐟 ${activeCycle.replace('-','/')} 小貓預估薪資單</span>
