@@ -236,7 +236,7 @@ tr.tot td { background: #fef9c3; font-weight: 900; border-top: 2px solid #f59e0b
   <div class="card" id="slipView" style="touch-action:pan-y;"></div>
   <div class="card cat-ears-card">
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <div style="font-weight:800;font-size:14px;">🐾 薪資參數設定（底薪預設為 0，可自行輸入）</div>
+      <div style="font-weight:800;font-size:14px;">🐾 薪資參數設定（底薪／伙食／代扣預設皆為 0）</div>
       <button type="button" onclick="resetCfg()" style="font-size:11px;padding:3px 8px;border-radius:8px;border:1px solid #fcd34d;background:#fffbeb;color:#b45309;font-weight:800;cursor:pointer;">🐱 恢復預設</button>
     </div>
     <div class="cfg-grid">
@@ -268,7 +268,7 @@ tr.tot td { background: #fef9c3; font-weight: 900; border-top: 2px solid #f59e0b
     </div>
   </div>
   <div id="backupStatus" style="font-size:11.5px;color:#967259;margin-top:6px;font-weight:700;">
-    🐾 目前版本儲存鍵值：<span id="curStorageKeyLabel"></span>｜空白版已清除預設工時紀錄與底薪。
+    🐾 目前版本儲存鍵值：<span id="curStorageKeyLabel"></span>｜空白版已清除工時紀錄、底薪、伙食津貼與固定代扣。
   </div>
 </div>
 <div class="cat-footer">🐾 喵～小薇今天也辛苦了，記得喝水跟伸懶腰喔！ 🐾</div>
@@ -278,13 +278,13 @@ const KEY_REC = 'lazy_cat_v39_blank_recs';
 const KEY_CFG = 'lazy_cat_v39_blank_cfg';
 const DEF_CFG = {
   base: 0,
-  food: 3000,
+  food: 0,
   night: 350,
   nightBaseDays: 18,
   hourly: 0,
   rateMode: '134',
   meal: 120,
-  deduct: 2305
+  deduct: 0
 };
 const TW_HOLIDAYS = {
   '2025-01-01': '元旦', '2025-01-27': '小年夜', '2025-01-28': '除夕', '2025-01-29': '初一', '2025-01-30': '初二', '2025-01-31': '初三',
