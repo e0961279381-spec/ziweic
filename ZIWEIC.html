@@ -1,529 +1,270 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f59e0b">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="慵懶貓薪資助手">
-<meta name="mobile-web-app-capable" content="yes">
-<link id="pwaManifestLink" rel="manifest">
-<link id="pwaIconLink" rel="icon" type="image/svg+xml">
-<script>
-(function setupAppMode(){
-  const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs>
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#fde68a"/>
-      <stop offset="55%" stop-color="#fbbf24"/>
-      <stop offset="100%" stop-color="#f59e0b"/>
-    </linearGradient>
-    <linearGradient id="furGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#fffdf9"/>
-      <stop offset="100%" stop-color="#fef3c7"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="116" fill="url(#bgGrad)"/>
-  <circle cx="256" cy="256" r="208" fill="#fffbeb" opacity="0.35"/>
-
-  <!-- Left & Right Ears -->
-  <path d="M118,224 L94,96 L204,162 Z" fill="url(#furGrad)" stroke="#5c3d28" stroke-width="14" stroke-linejoin="round"/>
-  <path d="M132,202 L116,124 L182,164 Z" fill="#fda4af"/>
-  <path d="M394,224 L418,96 L308,162 Z" fill="url(#furGrad)" stroke="#5c3d28" stroke-width="14" stroke-linejoin="round"/>
-  <path d="M380,202 L396,124 L330,164 Z" fill="#fda4af"/>
-
-  <!-- Cat Head -->
-  <ellipse cx="256" cy="284" rx="154" ry="132" fill="url(#furGrad)" stroke="#5c3d28" stroke-width="14"/>
-
-  <!-- Cozy Lazy Eyes (happy curved arcs) -->
-  <path d="M168,274 Q194,248 220,274" fill="none" stroke="#5c3d28" stroke-width="13" stroke-linecap="round"/>
-  <path d="M292,274 Q318,248 344,274" fill="none" stroke="#5c3d28" stroke-width="13" stroke-linecap="round"/>
-
-  <!-- Rosy Cheeks -->
-  <ellipse cx="164" cy="306" rx="22" ry="13" fill="#fb7185" opacity="0.55"/>
-  <ellipse cx="348" cy="306" rx="22" ry="13" fill="#fb7185" opacity="0.55"/>
-
-  <!-- Pink Nose & Cat Smile -->
-  <polygon points="240,298 272,298 256,318" fill="#f43f5e"/>
-  <path d="M256,318 Q236,342 214,328" fill="none" stroke="#5c3d28" stroke-width="11" stroke-linecap="round"/>
-  <path d="M256,318 Q276,342 298,328" fill="none" stroke="#5c3d28" stroke-width="11" stroke-linecap="round"/>
-
-  <!-- Whiskers -->
-  <line x1="78" y1="276" x2="132" y2="286" stroke="#5c3d28" stroke-width="10" stroke-linecap="round"/>
-  <line x1="74" y1="312" x2="130" y2="312" stroke="#5c3d28" stroke-width="10" stroke-linecap="round"/>
-  <line x1="434" y1="276" x2="380" y2="286" stroke="#5c3d28" stroke-width="10" stroke-linecap="round"/>
-  <line x1="438" y1="312" x2="382" y2="312" stroke="#5c3d28" stroke-width="10" stroke-linecap="round"/>
-
-  <!-- Little Paw Badge at Bottom Right -->
-  <circle cx="392" cy="396" r="56" fill="#fffdf9" stroke="#5c3d28" stroke-width="12"/>
-  <ellipse cx="392" cy="406" rx="18" ry="14" fill="#f59e0b"/>
-  <circle cx="368" cy="384" r="8" fill="#f59e0b"/>
-  <circle cx="386" cy="374" r="8.5" fill="#f59e0b"/>
-  <circle cx="406" cy="376" r="8.5" fill="#f59e0b"/>
-  <circle cx="420" cy="389" r="7.5" fill="#f59e0b"/>
-</svg>`;
-  const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
-  const iconLink = document.getElementById("pwaIconLink");
-  if(iconLink) iconLink.href = iconUrl;
-
-  const manifestObj = {
-    name: "小薇慵懶貓咪薪資助手",
-    short_name: "慵懶貓薪資",
-    start_url: "./",
-    display: "standalone",
-    background_color: "#fffbf5",
-    theme_color: "#f59e0b",
-    icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml" }]
-  };
-  const mBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/json" });
-  const mLink = document.getElementById("pwaManifestLink");
-  if(mLink) mLink.href = URL.createObjectURL(mBlob);
-})();
-</script>
-<title>小薇慵懶貓咪薪資助手 v39</title>
-<style>
-  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; }
-  body {
-    margin: 0;
-    background: radial-gradient(circle at top right, #fff3d6 0%, #fffbf5 45%, #fff5eb 100%);
-    color: #5c3d28;
-    padding-bottom: 36px;
-  }
-
-  .top {
-    background: linear-gradient(135deg, #fcd34d 0%, #fbbf24 55%, #f59e0b 100%);
-    color: #4a2e19;
-    padding: 11px 14px;
-    font-weight: 900;
-    font-size: 15.5px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    box-shadow: 0 3px 10px rgba(245, 158, 11, 0.22);
-  }
-  .cat-brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .paw-badge {
-    font-size: 11.5px;
-    background: rgba(255, 255, 255, 0.5);
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-weight: 800;
-  }
-  .q-pill {
-    background: #22c55e;
-    color: #fff;
-    padding: 4px 10px;
-    border-radius: 14px;
-    font-size: 11px;
-    font-weight: 800;
-    box-shadow: 0 2px 4px rgba(34, 197, 94, 0.25);
-  }
-
-  .sub {
-    background: #fff5e6;
-    padding: 8px 10px;
-    border-bottom: 1px solid #f5dec2;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 12px;
-    font-weight: 700;
-    gap: 4px;
-  }
-  .sub-nav { display: flex; align-items: center; gap: 4px; }
-  .nav-arrow {
-    background: #fff;
-    border: 1.5px solid #fcd34d;
-    border-radius: 9px;
-    padding: 3px 8px;
-    font-weight: 900;
-    color: #b45309;
-    cursor: pointer;
-    font-size: 12px;
-    transition: transform 0.12s ease, background 0.12s ease;
-  }
-  .nav-arrow:active { transform: scale(0.92); background: #fef3c7; }
-  .sub select {
-    border: 1.5px solid #fcd34d;
-    border-radius: 10px;
-    padding: 4px 6px;
-    background: #fff;
-    color: #5c3d28;
-    font-weight: 800;
-    font-size: 11.5px;
-    max-width: 175px;
-  }
-
-  .tabs {
-    display: flex;
-    background: #fffdf9;
-    border-bottom: 2px solid #f5dec2;
-  }
-  .tab {
-    flex: 1;
-    padding: 10px 4px;
-    text-align: center;
-    font-weight: 800;
-    font-size: 13px;
-    color: #967259;
-    cursor: pointer;
-    border-bottom: 3px solid transparent;
-    transition: all 0.15s ease;
-  }
-  .tab.on {
-    color: #d97706;
-    border-bottom-color: #f59e0b;
-    background: #fffaf0;
-  }
-
-  .pane { display: none; padding: 12px; }
-  .pane.on { display: block; }
-
-  .card {
-    background: #fffdf9;
-    border: 1.5px solid #f5dec2;
-    border-radius: 18px;
-    padding: 12px;
-    margin-bottom: 12px;
-    box-shadow: 0 3px 10px rgba(92, 61, 40, 0.05);
-    touch-action: pan-y;
-    position: relative;
-  }
-  .cat-ears-card::before {
-    content: "🐾 ฅ^•ﻌ•^ฅ 🐾";
-    position: absolute;
-    top: -10px;
-    right: 14px;
-    background: #fef3c7;
-    border: 1px solid #fcd34d;
-    color: #b45309;
-    font-size: 10px;
-    font-weight: 800;
-    padding: 1px 8px;
-    border-radius: 999px;
-  }
-
-  .lazy {
-    background: linear-gradient(90deg, #fef9c3 0%, #ffedd5 100%);
-    border: 1.5px dashed #f59e0b;
-    border-radius: 15px;
-    padding: 8px 12px;
-    font-size: 12px;
-    margin-bottom: 10px;
-    font-weight: 700;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 6px;
-  }
-  .swipe-hint {
-    font-size: 11px;
-    color: #b45309;
-    background: #fffbeb;
-    border: 1px solid #fde68a;
-    padding: 2px 8px;
-    border-radius: 10px;
-    font-weight: 800;
-    white-space: nowrap;
-  }
-
-  .legend-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    margin-top: 8px;
-    margin-bottom: 8px;
-    font-size: 10.5px;
-  }
-  .leg-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    padding: 3px 7px;
-    border-radius: 12px;
-    font-weight: 800;
-  }
-  .leg-wk { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }
-  .leg-rd { background: #fdf2f8; color: #db2777; border: 1px solid #fbcfe8; }
-  .leg-hol { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
-  .leg-ok { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
-  .leg-mn { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
-  .leg-sp { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
-  .leg-sk { background: #fdf4ff; color: #c026d3; border: 1px solid #f5d0fe; }
-  .leg-ty { background: #f0f9ff; color: #0284c7; border: 1px solid #bae6fd; }
-
-  @keyframes slideFade {
-    from { opacity: 0.45; transform: translateX(var(--slide-dx, 0px)); }
-    to { opacity: 1; transform: translateX(0); }
-  }
-  .grid-anim { animation: slideFade 0.2s ease-out; }
-
-  .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 6px; }
-  .dow { text-align: center; font-size: 11px; font-weight: 800; color: #967259; padding: 4px 0; }
-  .dow.wknd { color: #e11d48; }
-
-  .day {
-    min-height: 78px;
-    border: 1.5px solid #f3e4d0;
-    border-radius: 12px;
-    padding: 3px 2px;
-    font-size: 10px;
-    background: #fff;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    overflow: hidden;
-    transition: transform 0.1s ease, border-color 0.1s ease;
-  }
-  .day:hover { transform: translateY(-1px); border-color: #fbbf24; }
-  .day.wknd-bg { background: #fff7f9; }
-  .day.hol-bg { background: #fff1f2; border-color: #fda4af; }
-  .day.empty { background: transparent; border: none; cursor: default; transform: none; }
-  .day.sel { outline: 2.5px solid #f59e0b; background: #fef9c3; }
-
-  .d-top { width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 800; padding: 0 2px; }
-  .d-m { font-size: 9px; color: #d97706; }
-  .b-hol {
-    background: #ffe4e6;
-    color: #be123c;
-    border: 1px solid #fecdd3;
-    border-radius: 6px;
-    padding: 0 2px;
-    margin-top: 1px;
-    font-weight: 800;
-    width: 100%;
-    text-align: center;
-    font-size: 8.5px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  /* 膠囊徽章樣式 */
-  .b-ot { background: #fbbf24; color: #4a2e19; border-radius: 999px; padding: 1px 5px; margin-top: 2px; font-weight: 800; width: 100%; text-align: center; font-size: 9.5px; }
-  .b-rd { background: #f43f5e; color: #fff; border-radius: 999px; padding: 1px 5px; margin-top: 2px; font-weight: 800; width: 100%; text-align: center; font-size: 9.5px; }
-  .b-ok { background: #38bdf8; color: #082f49; border-radius: 999px; padding: 1px 5px; margin-top: 2px; font-weight: 900; width: 100%; text-align: center; font-size: 9px; }
-  .b-mn { background: #3b82f6; color: #fff; border-radius: 999px; padding: 1px 5px; margin-top: 2px; font-weight: 800; width: 100%; text-align: center; font-size: 9.5px; }
-  .b-sp { background: #10b981; color: #fff; border-radius: 999px; padding: 1px 5px; margin-top: 2px; font-weight: 800; width: 100%; text-align: center; font-size: 8.8px; }
-  .b-sk { background: #d946ef; color: #fff; border-radius: 999px; padding: 1px 5px; margin-top: 2px; font-weight: 800; width: 100%; text-align: center; font-size: 8.8px; }
-  .b-ty { background: #0284c7; color: #fff; border-radius: 999px; padding: 1px 5px; margin-top: 2px; font-weight: 800; width: 100%; text-align: center; font-size: 8.8px; }
-  .b-memo-txt {
-    font-size: 8.5px; line-height: 1.15; color: #5c3d28; font-weight: 700;
-    margin-top: 2px; width: 100%; text-align: center;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-all;
-  }
-
-  .quick-bar {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 5px;
-    margin-top: 8px;
-  }
-  .q-btn {
-    border: 1.5px solid #fcd34d;
-    background: #fffbeb;
-    color: #5c3d28;
-    border-radius: 999px;
-    padding: 6px 4px;
-    font-size: 11px;
-    font-weight: 800;
-    cursor: pointer;
-    transition: all 0.12s ease;
-    text-align: center;
-  }
-  .q-btn:active { transform: scale(0.96); background: #fef3c7; }
-  .q-btn.ok { border-color: #7dd3fc; background: #e0f2fe; color: #0369a1; }
-  .q-btn.ok.active { background: #38bdf8; color: #082f49; border-color: #0284c7; }
-  .q-btn.sp { border-color: #6ee7b7; background: #ecfdf5; color: #065f46; }
-  .q-btn.sk { border-color: #f0abfc; background: #fdf4ff; color: #86198f; }
-  .q-btn.ty { border-color: #93c5fd; background: #eff6ff; color: #1d4ed8; }
-
-  .pill-toggle-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 8px;
-  }
-  .pill-chk {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 12px;
-    border-radius: 999px;
-    border: 1.5px solid #7dd3fc;
-    background: #f0f9ff;
-    color: #0369a1;
-    font-size: 12px;
-    font-weight: 800;
-    cursor: pointer;
-    transition: all 0.12s ease;
-  }
-  .pill-chk.on {
-    background: #38bdf8;
-    color: #082f49;
-    border-color: #0284c7;
-  }
-  .pill-chk input {
-    margin: 0;
-    accent-color: #0284c7;
-    cursor: pointer;
-  }
-
-  .ed-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-  .ed-field { display: flex; flex-direction: column; gap: 3px; }
-  .ed-field label { font-size: 11px; font-weight: 800; color: #5c3d28; }
-  .ed-field input, .ed-field select {
-    border: 1.5px solid #fcd34d; border-radius: 9px; padding: 6px 8px;
-    font-size: 13px; background: #fff; color: #5c3d28; font-weight: 700;
-  }
-  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .btn {
-    background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #4a2e19;
-    border: none; border-radius: 11px; padding: 8px 14px; font-size: 13px; font-weight: 800; cursor: pointer;
-    box-shadow: 0 2px 5px rgba(245, 158, 11, 0.25);
-  }
-  .btn:active { transform: scale(0.97); }
-
-  table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  th, td { border-bottom: 1px solid #f5dec2; padding: 7px 4px; text-align: center; }
-  th { background: #fff3e6; font-weight: 800; }
-  tr.tot td { background: #fef9c3; font-weight: 900; border-top: 2px solid #f59e0b; }
-
-  .slip-top {
-    background: linear-gradient(135deg, #1e3a5f, #2b4c7e); color: #fff; padding: 11px 14px; border-radius: 12px;
-    font-weight: 800; font-size: 15px; display: flex; justify-content: space-between; align-items: center;
-  }
-  .slip-badge { background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 8px; font-size: 12px; }
-  .sec-bar { color: #fff; padding: 7px 12px; font-weight: 800; font-size: 13px; display: flex; justify-content: space-between; margin-top: 8px; border-radius: 8px; }
-  .sec-org { background: #f97316; }
-  .sec-grn { background: #16a34a; }
-  .sec-red { background: #e11d48; }
-  .s-row { display: flex; justify-content: space-between; padding: 7px 10px; border-bottom: 1px dashed #e5e7eb; font-size: 13.5px; }
-  .s-val { font-weight: 800; }
-  .s-neg { color: #e11d48; }
-  .net-card {
-    border: 2px solid #60a5fa; background: #f0f7ff; border-radius: 14px;
-    padding: 12px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center;
-  }
-  .net-amt { font-size: 22px; font-weight: 900; color: #1d4ed8; }
-  .cfg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
-  .cfg-item label { display: block; font-size: 11px; color: #6b7280; font-weight: 700; margin-bottom: 3px; }
-  .cfg-item input, .cfg-item select { width: 100%; border: 1px solid #d1d5db; border-radius: 8px; padding: 7px 8px; font-size: 13px; font-weight: 700; }
-
-  .cat-footer {
-    text-align: center;
-    font-size: 11.5px;
-    color: #967259;
-    font-weight: 700;
-    margin-top: 6px;
-    padding: 0 12px;
-  }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f59e0b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="慵懶貓薪資助手">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link id="pwaManifestLink" rel="manifest">
+  <link id="pwaIconLink" rel="icon" type="image/svg+xml">
+  <script>
+    (function setupAppMode(){
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <defs>
+          <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fde68a"/>
+            <stop offset="55%" stop-color="#fbbf24"/>
+            <stop offset="100%" stop-color="#f59e0b"/>
+          </linearGradient>
+          <linearGradient id="furGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#fffdf9"/>
+            <stop offset="100%" stop-color="#fef3c7"/>
+          </linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="116" fill="url(#bgGrad)"/>
+        <circle cx="256" cy="256" r="208" fill="#fffbeb" opacity="0.35"/>
+        <path d="M118,224 L94,96 L204,162 Z" fill="url(#furGrad)" stroke="#5c3d28" stroke-width="14" stroke-linejoin="round"/>
+        <path d="M132,202 L116,124 L182,164 Z" fill="#fda4af"/>
+        <path d="M394,224 L418,96 L308,162 Z" fill="url(#furGrad)" stroke="#5c3d28" stroke-width="14" stroke-linejoin="round"/>
+        <path d="M380,202 L396,124 L330,164 Z" fill="#fda4af"/>
+        <ellipse cx="256" cy="284" rx="154" ry="132" fill="url(#furGrad)" stroke="#5c3d28" stroke-width="14"/>
+        <path d="M168,274 Q194,248 220,274" fill="none" stroke="#5c3d28" stroke-width="13" stroke-linecap="round"/>
+        <path d="M292,274 Q318,248 344,274" fill="none" stroke="#5c3d28" stroke-width="13" stroke-linecap="round"/>
+        <ellipse cx="164" cy="306" rx="22" ry="13" fill="#fb7185" opacity="0.55"/>
+        <ellipse cx="348" cy="306" rx="22" ry="13" fill="#fb7185" opacity="0.55"/>
+        <polygon points="240,298 272,298 256,318" fill="#f43f5e"/>
+        <path d="M256,318 Q236,342 214,328" fill="none" stroke="#5c3d28" stroke-width="11" stroke-linecap="round"/>
+        <path d="M256,318 Q276,342 298,328" fill="none" stroke="#5c3d28" stroke-width="11" stroke-linecap="round"/>
+        <line x1="78" y1="276" x2="132" y2="286" stroke="#5c3d28" stroke-width="10" stroke-linecap="round"/>
+        <line x1="74" y1="312" x2="130" y2="312" stroke="#5c3d28" stroke-width="10" stroke-linecap="round"/>
+        <line x1="434" y1="276" x2="380" y2="286" stroke="#5c3d28" stroke-width="10" stroke-linecap="round"/>
+        <line x1="438" y1="312" x2="382" y2="312" stroke="#5c3d28" stroke-width="10" stroke-linecap="round"/>
+        <circle cx="392" cy="396" r="56" fill="#fffdf9" stroke="#5c3d28" stroke-width="12"/>
+        <ellipse cx="392" cy="406" rx="18" ry="14" fill="#f59e0b"/>
+        <circle cx="368" cy="384" r="8" fill="#f59e0b"/>
+        <circle cx="386" cy="374" r="8.5" fill="#f59e0b"/>
+        <circle cx="406" cy="376" r="8.5" fill="#f59e0b"/>
+        <circle cx="420" cy="389" r="7.5" fill="#f59e0b"/>
+      </svg>`;
+      const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
+      const iconLink = document.getElementById("pwaIconLink");
+      if(iconLink) iconLink.href = iconUrl;
+      const manifestObj = {
+        name: "小薇慵懶貓咪薪資助手",
+        short_name: "慵懶貓薪資",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#fffbf5",
+        theme_color: "#f59e0b",
+        icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml" }]
+      };
+      const mBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/json" });
+      const mLink = document.getElementById("pwaManifestLink");
+      if(mLink) mLink.href = URL.createObjectURL(mBlob);
+    })();
+  </script>
+  <title>小薇慵懶貓咪薪資助手 v39</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; }
+    body { margin: 0; background: radial-gradient(circle at top right, #fff3d6 0%, #fffbf5 45%, #fff5eb 100%); color: #5c3d28; padding-bottom: 36px; }
+    .top { background: linear-gradient(135deg, #fcd34d 0%, #fbbf24 55%, #f59e0b 100%); color: #4a2e19; padding: 11px 14px; font-weight: 900; font-size: 15.5px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 3px 10px rgba(245, 158, 11, 0.22); }
+    .cat-brand { display: inline-flex; align-items: center; gap: 6px; }
+    .paw-badge { font-size: 11.5px; background: rgba(255, 255, 255, 0.5); padding: 2px 8px; border-radius: 999px; font-weight: 800; }
+    .q-pill { background: #22c55e; color: #fff; padding: 4px 10px; border-radius: 14px; font-size: 11px; font-weight: 800; box-shadow: 0 2px 4px rgba(34, 197, 94, 0.25); }
+    .sub { background: #fff5e6; padding: 8px 10px; border-bottom: 1px solid #f5dec2; display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; gap: 4px; }
+    .sub-nav { display: flex; align-items: center; gap: 4px; }
+    .nav-arrow { background: #fff; border: 1.5px solid #fcd34d; border-radius: 9px; padding: 3px 8px; font-weight: 900; color: #b45309; cursor: pointer; font-size: 12px; transition: transform 0.12s ease, background 0.12s ease; }
+    .nav-arrow:active { transform: scale(0.92); background: #fef3c7; }
+    .sub select { border: 1.5px solid #fcd34d; border-radius: 10px; padding: 4px 6px; background: #fff; color: #5c3d28; font-weight: 800; font-size: 11.5px; max-width: 175px; }
+    .tabs { display: flex; background: #fffdf9; border-bottom: 2px solid #f5dec2; }
+    .tab { flex: 1; padding: 10px 4px; text-align: center; font-weight: 800; font-size: 13px; color: #967259; cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.15s ease; }
+    .tab.on { color: #d97706; border-bottom-color: #f59e0b; background: #fffaf0; }
+    .pane { display: none; padding: 12px; }
+    .pane.on { display: block; }
+    .card { background: #fffdf9; border: 1.5px solid #f5dec2; border-radius: 18px; padding: 12px; margin-bottom: 12px; box-shadow: 0 3px 10px rgba(92, 61, 40, 0.05); touch-action: pan-y; position: relative; }
+    .cat-ears-card::before { content: "🐾 ฅ^•ﻌ•^ฅ 🐾"; position: absolute; top: -10px; right: 14px; background: #fef3c7; border: 1px solid #fcd34d; color: #b45309; font-size: 10px; font-weight: 800; padding: 1px 8px; border-radius: 999px; }
+    .lazy { background: linear-gradient(90deg, #fef9c3 0%, #ffedd5 100%); border: 1.5px dashed #f59e0b; border-radius: 15px; padding: 8px 12px; font-size: 12px; margin-bottom: 10px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .swipe-hint { font-size: 11px; color: #b45309; background: #fffbeb; border: 1px solid #fde68a; padding: 2px 8px; border-radius: 10px; font-weight: 800; white-space: nowrap; }
+    .yr-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .yr-range-pill { font-size: 12px; font-weight: 900; color: #b45309; background: #fef3c7; border: 1px solid #fcd34d; padding: 3px 10px; border-radius: 999px; }
+    .yr-ctrl { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; margin-bottom: 8px; font-size: 10.5px; }
+    .leg-pill { display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px; border-radius: 12px; font-weight: 800; }
+    .leg-wk { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }
+    .leg-rd { background: #fdf2f8; color: #db2777; border: 1px solid #fbcfe8; }
+    .leg-hol { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+    .leg-ok { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+    .leg-mn { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+    .leg-sp { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+    .leg-sk { background: #fdf4ff; color: #c026d3; border: 1px solid #f5d0fe; }
+    .leg-ty { background: #f0f9ff; color: #0284c7; border: 1px solid #bae6fd; }
+    @keyframes slideFade { from { opacity: 0.45; transform: translateX(var(--slide-dx, 0px)); } to { opacity: 1; transform: translateX(0); } }
+    .grid-anim { animation: slideFade 0.2s ease-out; }
+    .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 6px; }
+    .dow { text-align: center; font-size: 11px; font-weight: 800; color: #967259; padding: 4px 0; }
+    .dow.wknd { color: #e11d48; }
+    .day { min-height: 78px; border: 1.5px solid #f3e4d0; border-radius: 12px; padding: 3px 2px; font-size: 10px; background: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; overflow: hidden; transition: transform 0.1s ease, border-color 0.1s ease; }
+    .day:hover { transform: translateY(-1px); border-color: #fbbf24; }
+    .day.wknd-bg { background: #fff7f9; }
+    .day.hol-bg { background: #fff1f2; border-color: #fda4af; }
+    .day.empty { background: transparent; border: none; cursor: default; transform: none; }
+    .day.sel { outline: 2.5px solid #f59e0b; background: #fef9c3; }
+    .d-top { width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 800; padding: 0 2px; }
+    .d-m { font-size: 9px; color: #d97706; }
+    .b-hol { background: #ffe4e6; color: #be123c; border: 1px solid #fecdd3; border-radius: 6px; padding: 0 2px; margin-top: 1px; font-weight: 800; width: 100%; text-align: center; font-size: 8.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .b-ot { background: #fbbf24; color: #4a2e19; border-radius: 999px; padding: 1px 5px; margin-top: 2px; font-weight: 800; width: 100%; text-align: center; font-size: 9.5px; }
+    .b-rd { background: #f43f5e; color: #fff; border-radius: 999px; padding: 1px 5px; margin-top: 2px; font-weight: 800; width: 100%; text-align: center; font-size: 9.5px; }
+    .b-ok { background: #38bdf8; color: #082f49; border-radius: 999px; padding: 1px 5px; margin-top: 2px; font-weight: 900; width: 100%; text-align: center; font-size: 9px; }
+    .b-mn { background: #3b82f6; color: #fff; border-radius: 999px; padding: 1px 5px; margin-top: 2px; font-weight: 800; width: 100%; text-align: center; font-size: 9.5px; }
+    .b-sp { background: #10b981; color: #fff; border-radius: 999px; padding: 1px 5px; margin-top: 2px; font-weight: 800; width: 100%; text-align: center; font-size: 8.8px; }
+    .b-sk { background: #d946ef; color: #fff; border-radius: 999px; padding: 1px 5px; margin-top: 2px; font-weight: 800; width: 100%; text-align: center; font-size: 8.8px; }
+    .b-ty { background: #0284c7; color: #fff; border-radius: 999px; padding: 1px 5px; margin-top: 2px; font-weight: 800; width: 100%; text-align: center; font-size: 8.8px; }
+    .b-memo-txt { font-size: 8.5px; line-height: 1.15; color: #5c3d28; font-weight: 700; margin-top: 2px; width: 100%; text-align: center; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-all; }
+    .quick-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 8px; }
+    .q-btn { border: 1.5px solid #fcd34d; background: #fffbeb; color: #5c3d28; border-radius: 999px; padding: 6px 4px; font-size: 11px; font-weight: 800; cursor: pointer; transition: all 0.12s ease; text-align: center; }
+    .q-btn:active { transform: scale(0.96); background: #fef3c7; }
+    .q-btn.ok { border-color: #7dd3fc; background: #e0f2fe; color: #0369a1; }
+    .q-btn.ok.active { background: #38bdf8; color: #082f49; border-color: #0284c7; }
+    .q-btn.sp { border-color: #6ee7b7; background: #ecfdf5; color: #065f46; }
+    .q-btn.sk { border-color: #f0abfc; background: #fdf4ff; color: #86198f; }
+    .q-btn.ty { border-color: #93c5fd; background: #eff6ff; color: #1d4ed8; }
+    .ed-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .ed-field { display: flex; flex-direction: column; gap: 3px; }
+    .ed-field label { font-size: 11px; font-weight: 800; color: #5c3d28; }
+    .ed-field input, .ed-field select { border: 1.5px solid #fcd34d; border-radius: 9px; padding: 6px 8px; font-size: 13px; background: #fff; color: #5c3d28; font-weight: 700; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #4a2e19; border: none; border-radius: 11px; padding: 8px 14px; font-size: 13px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 5px rgba(245, 158, 11, 0.25); }
+    .btn:active { transform: scale(0.97); }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { border-bottom: 1px solid #f5dec2; padding: 7px 4px; text-align: center; }
+    th { background: #fff3e6; font-weight: 800; }
+    tr.tot td { background: #fef9c3; font-weight: 900; border-top: 2px solid #f59e0b; }
+    .slip-top { background: linear-gradient(135deg, #1e3a5f, #2b4c7e); color: #fff; padding: 11px 14px; border-radius: 12px; font-weight: 800; font-size: 15px; display: flex; justify-content: space-between; align-items: center; }
+    .slip-badge { background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 8px; font-size: 12px; }
+    .sec-bar { color: #fff; padding: 7px 12px; font-weight: 800; font-size: 13px; display: flex; justify-content: space-between; margin-top: 8px; border-radius: 8px; }
+    .sec-org { background: #f97316; }
+    .sec-grn { background: #16a34a; }
+    .sec-red { background: #e11d48; }
+    .s-row { display: flex; justify-content: space-between; padding: 7px 10px; border-bottom: 1px dashed #e5e7eb; font-size: 13.5px; }
+    .s-val { font-weight: 800; }
+    .s-neg { color: #e11d48; }
+    .net-card { border: 2px solid #60a5fa; background: #f0f7ff; border-radius: 14px; padding: 12px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .net-amt { font-size: 22px; font-weight: 900; color: #1d4ed8; }
+    .cfg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .cfg-item label { display: block; font-size: 11px; color: #6b7280; font-weight: 700; margin-bottom: 3px; }
+    .cfg-item input, .cfg-item select { width: 100%; border: 1px solid #d1d5db; border-radius: 8px; padding: 7px 8px; font-size: 13px; font-weight: 700; }
+    .cat-footer { text-align: center; font-size: 11.5px; color: #967259; font-weight: 700; margin-top: 6px; padding: 0 12px; }
+  </style>
 </head>
 <body>
-
-<div class="top">
-  <span class="cat-brand">🐈‍⬛ 小薇慵懶貓咪薪資助手 <span class="paw-badge">🐾 喵嗚</span></span>
-  <span class="q-pill" id="qPill">已報 0 / 46H</span>
-</div>
-
-<div class="sub">
-  <div class="sub-nav">
-    <button type="button" class="nav-arrow" onclick="stepCycle(-1)" title="上個結算區間">◀ 🐱</button>
-    <select id="cSel" onchange="onSelectCycle()"></select>
-    <button type="button" class="nav-arrow" onclick="stepCycle(1)" title="下個結算區間">🐱 ▶</button>
+  <div class="top">
+    <span class="cat-brand">🐈‍⬛ 小薇慵懶貓咪薪資助手 <span class="paw-badge">🐾 喵嗚</span></span>
+    <span class="q-pill" id="qPill">已報 0 / 46H</span>
   </div>
-  <div id="topNet" style="color:#b45309;font-weight:900;white-space:nowrap;">🐟 實領：0 元</div>
-</div>
-
-<div class="tabs">
-  <div class="tab on" id="t_cal" onclick="switchPane('cal')">🐾 月曆總覽</div>
-  <div class="tab" id="t_ym" onclick="switchPane('ym')">🧶 加班總覽</div>
-  <div class="tab" id="t_slip" onclick="switchPane('slip')">🐟 薪資單</div>
-</div>
-
-<!-- 1. Calendar Direct Edit & Swipe Pane -->
-<div class="pane on" id="p_cal">
-  <div class="lazy">
-    <span id="catMoodQuote">🐈‍⬛ 伸懶腰～左右滑動月曆換期，點日期就能幫小貓記帳！</span>
-    <span class="swipe-hint">🐾 滑動換月 🐾</span>
-  </div>
-  <div class="card cat-ears-card" id="calSwipeCard">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <div style="font-weight:800;font-size:14.5px;" id="calHeading">🐾 月曆總覽</div>
-      <div style="font-size:11px;font-weight:800;color:#b45309;" id="calNetInline">🐟 當期實領：0 元</div>
+  <div class="sub">
+    <div class="sub-nav">
+      <button type="button" class="nav-arrow" onclick="stepCycle(-1)" title="上個結算區間">◀ 🐱</button>
+      <select id="cSel" onchange="onSelectCycle()"></select>
+      <button type="button" class="nav-arrow" onclick="stepCycle(1)" title="下個結算區間">🐱 ▶</button>
     </div>
-    <div class="legend-row">
-      <span class="leg-pill leg-wk">🔥 平日加班</span>
-      <span class="leg-pill leg-rd">🎉 假日加班</span>
-      <span class="leg-pill leg-hol">🎌 國定假日</span>
-      <span class="leg-pill leg-ok">😺 準時</span>
-      <span class="leg-pill leg-mn">➖ 欠時數(-H)</span>
-      <span class="leg-pill leg-sp">🌿 特休</span>
-      <span class="leg-pill leg-sk">🩺 病假</span>
-      <span class="leg-pill leg-ty">🌀 颱風假</span>
+    <div id="topNet" style="color:#b45309;font-weight:900;white-space:nowrap;">🐟 實領：0 元</div>
+  </div>
+  <div class="tabs">
+    <div class="tab on" id="t_cal" onclick="switchPane('cal')">🐾 月曆總覽</div>
+    <div class="tab" id="t_ym" onclick="switchPane('ym')">🧶 加班總覽</div>
+    <div class="tab" id="t_slip" onclick="switchPane('slip')">🐟 薪資單</div>
+  </div>
+
+  <!-- 1. Calendar Direct Edit & Swipe Pane -->
+  <div class="pane on" id="p_cal">
+    <div class="lazy">
+      <span id="catMoodQuote">🐈‍⬛ 伸懶腰～左右滑動月曆換期，點日期就能幫小貓記帳！</span>
+      <span class="swipe-hint">🐾 滑動換月 🐾</span>
     </div>
-    <div class="grid" id="calGrid"></div>
-  </div>
-
-  <div class="card" id="calEditor">
-    <div style="font-weight:800;margin-bottom:4px;">🐈‍⬛ 輕輕點一下上方任一貓掌日期格</div>
-    <div style="font-size:12px;color:#967259;">點日期後可用「準時 / 特休 / 病假 / 颱風假」快捷鍵一鍵填入，或勾選準時出勤並調整時數與備註。</div>
-  </div>
-</div>
-
-<!-- 2. Year-Month Overtime Overview Pane -->
-<div class="pane" id="p_ym">
-  <div class="lazy"><span>🧶 小貓毛線球統計表：按年月整理，點任一列可跳轉該結算期</span></div>
-  <div class="card cat-ears-card">
-    <div style="font-weight:800;font-size:15px;margin-bottom:6px;">🧶 全部加班時數總覽（依年月）</div>
-    <table>
-      <thead>
-        <tr>
-          <th>年月</th>
-          <th>平日加班</th>
-          <th>假日加班</th>
-          <th>欠時數(-H)</th>
-          <th>合計</th>
-        </tr>
-      </thead>
-      <tbody id="ymBody"></tbody>
-    </table>
-  </div>
-</div>
-
-<!-- 3. Payslip Pane -->
-<div class="pane" id="p_slip">
-  <div class="card" id="slipView" style="touch-action:pan-y;"></div>
-  <div class="card cat-ears-card">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <div style="font-weight:800;font-size:14px;">🐾 薪資參數設定（調薪或改罐罐預算都能改）</div>
-      <button type="button" onclick="resetCfg()" style="font-size:11px;padding:3px 8px;border-radius:8px;border:1px solid #fcd34d;background:#fffbeb;color:#b45309;font-weight:800;cursor:pointer;">🐱 恢復預設</button>
-    </div>
-    <div class="cfg-grid">
-      <div class="cfg-item"><label>底薪（元）</label><input type="number" id="cBase" onchange="saveCfg()"></div>
-      <div class="cfg-item"><label>伙食津貼（元）</label><input type="number" id="cFood" onchange="saveCfg()"></div>
-      <div class="cfg-item"><label>班別津貼 / 每日8H（元）</label><input type="number" id="cNight" onchange="saveCfg()"></div>
-      <div class="cfg-item"><label>時薪基數班別天數（預設18天）</label><input type="number" id="cNightDays" onchange="saveCfg()"></div>
-      <div class="cfg-item"><label>計算時薪（0=自動依底薪+伙食+班別算）</label><input type="number" step="0.01" id="cHourly" onchange="saveCfg()"></div>
-      <div class="cfg-item">
-        <label>加班倍率進位方式</label>
-        <select id="cRateMode" onchange="saveCfg()">
-          <option value="134">1.34 / 1.67 / 2.67（勞基法進位）</option>
-          <option value="frac">4/3 / 5/3 / 8/3（精確分數）</option>
-        </select>
+    <div class="card cat-ears-card" id="calSwipeCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-weight:800;font-size:14.5px;" id="calHeading">🐾 月曆總覽</div>
+        <div style="font-size:11px;font-weight:800;color:#b45309;" id="calNetInline">🐟 當期實領：0 元</div>
       </div>
-      <div class="cfg-item"><label>單筆誤餐費（元）</label><input type="number" id="cMeal" onchange="saveCfg()"></div>
-      <div class="cfg-item"><label>固定代扣合計（福利/勞健保）</label><input type="number" id="cDeduct" onchange="saveCfg()"></div>
+      <div class="legend-row">
+        <span class="leg-pill leg-wk">🔥 平日加班</span>
+        <span class="leg-pill leg-rd">🎉 假日加班</span>
+        <span class="leg-pill leg-hol">🎌 國定假日</span>
+        <span class="leg-pill leg-ok">😺 準時</span>
+        <span class="leg-pill leg-mn">➖ 欠時數(-H)</span>
+        <span class="leg-pill leg-sp">🌿 特休</span>
+        <span class="leg-pill leg-sk">🩺 病假</span>
+        <span class="leg-pill leg-ty">🌀 颱風假</span>
+      </div>
+      <div class="grid" id="calGrid"></div>
+    </div>
+    <div class="card" id="calEditor">
+      <div style="font-weight:800;margin-bottom:4px;">🐈‍⬛ 輕輕點一下上方任一貓掌日期格</div>
+      <div style="font-size:12px;color:#967259;">點日期後可用「準時 / 特休 / 病假 / 颱風假」快捷鍵一鍵填入，或調整時數與備註。</div>
     </div>
   </div>
-</div>
+
+  <!-- 2. Annual Overtime Overview Pane -->
+  <div class="pane" id="p_ym">
+    <div class="lazy">
+      <span>🧶 小貓整年加班統計：左右滑動可切換年份</span>
+      <span class="swipe-hint">🐾 滑動換年 🐾</span>
+    </div>
+    <div class="card cat-ears-card" id="yearSwipeCard">
+      <div class="yr-header">
+        <div style="font-weight:800;font-size:15px;">🧶 年度加班時數總覽</div>
+        <div class="yr-ctrl">
+          <button type="button" class="nav-arrow" onclick="stepYear(-1)" title="上一年">◀ 🐱</button>
+          <span class="yr-range-pill" id="yrRangeLabel">2026/1月~2026/12月</span>
+          <button type="button" class="nav-arrow" onclick="stepYear(1)" title="下一年">🐱 ▶</button>
+        </div>
+      </div>
+      <div id="yearTableWrap" class="grid-anim">
+        <table>
+          <thead>
+            <tr>
+              <th>月份</th>
+              <th>平日加班</th>
+              <th>假日加班</th>
+              <th>欠時數(-H)</th>
+              <th>合計</th>
+            </tr>
+          </thead>
+          <tbody id="ymBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Payslip Pane -->
+  <div class="pane" id="p_slip">
+    <div class="card" id="slipView" style="touch-action:pan-y;"></div>
+    <div class="card cat-ears-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-weight:800;font-size:14px;">🐾 薪資參數設定（調薪或改罐罐預算都能改）</div>
+        <button type="button" onclick="resetCfg()" style="font-size:11px;padding:3px 8px;border-radius:8px;border:1px solid #fcd34d;background:#fffbeb;color:#b45309;font-weight:800;cursor:pointer;">🐱 恢復預設</button>
+      </div>
+      <div class="cfg-grid">
+        <div class="cfg-item"><label>底薪（元）</label><input type="number" id="cBase" onchange="saveCfg()"></div>
+        <div class="cfg-item"><label>伙食津貼（元）</label><input type="number" id="cFood" onchange="saveCfg()"></div>
+        <div class="cfg-item"><label>班別津貼 / 每日8H（元）</label><input type="number" id="cNight" onchange="saveCfg()"></div>
+        <div class="cfg-item"><label>時薪基數班別天數（預設18天）</label><input type="number" id="cNightDays" onchange="saveCfg()"></div>
+        <div class="cfg-item"><label>計算時薪（0=自動依底薪+伙食+班別算）</label><input type="number" step="0.01" id="cHourly" onchange="saveCfg()"></div>
+        <div class="cfg-item">
+          <label>加班倍率進位方式</label>
+          <select id="cRateMode" onchange="saveCfg()">
+            <option value="134">1.34 / 1.67 / 2.67（勞基法進位）</option>
+            <option value="frac">4/3 / 5/3 / 8/3（精確分數）</option>
+          </select>
+        </div>
+        <div class="cfg-item"><label>單筆誤餐費（元）</label><input type="number" id="cMeal" onchange="saveCfg()"></div>
+        <div class="cfg-item"><label>固定代扣合計（福利/勞健保）</label><input type="number" id="cDeduct" onchange="saveCfg()"></div>
+      </div>
+    </div>
+  </div>
 
   <div class="card cat-ears-card" id="backupCard">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -538,752 +279,22 @@
       🐾 目前版本儲存鍵值：<span id="curStorageKeyLabel"></span>｜建議每期結算後匯出一次 .json 檔留存。
     </div>
   </div>
-
-<div class="cat-footer">🐾 喵～小薇今天也辛苦了，記得喝水跟伸懶腰喔！ 🐾</div>
-
-<script>
-const KEY_REC = 'lazy_cat_v39_recs';
-const KEY_CFG = 'lazy_cat_v39_cfg';
-const PREV_KEYS = ['lazy_cat_v38_recs', 'lazy_cat_v37_recs', 'lazy_cat_v36_recs', 'lazy_cat_v35_recs', 'lazy_cat_v34_recs', 'lazy_cat_v33_recs', 'lazy_cat_v32_recs', 'lazy_cat_v31_recs', 'lazy_cat_v30_recs', 'lazy_cat_v29_recs', 'lazy_cat_v28_recs', 'lazy_cat_v27_recs', 'lazy_cat_v26_recs', 'lazy_cat_v25_recs', 'lazy_cat_v24_recs', 'lazy_cat_v22_recs', 'lazy_cat_v21_recs', 'lazy_cat_v20_recs', 'lazy_cat_v19_recs', 'lazy_cat_v18_recs'];
-const DEF_CFG = { base: 40388, food: 3000, night: 350, nightBaseDays: 18, hourly: 0, rateMode: '134', meal: 120, deduct: 2305 };
-
-const TW_HOLIDAYS = {
-  '2025-01-01': '元旦',
-  '2025-01-27': '小年夜',
-  '2025-01-28': '除夕',
-  '2025-01-29': '初一',
-  '2025-01-30': '初二',
-  '2025-01-31': '初三',
-  '2025-02-28': '和平紀念日',
-  '2025-04-03': '兒童節補假',
-  '2025-04-04': '兒童/清明節',
-  '2025-05-01': '勞動節',
-  '2025-05-30': '端午節補假',
-  '2025-05-31': '端午節',
-  '2025-09-29': '教師節補假',
-  '2025-10-06': '中秋節',
-  '2025-10-10': '國慶日',
-  '2025-10-24': '光復節補假',
-  '2025-12-25': '行憲紀念日',
-
-  '2026-01-01': '元旦',
-  '2026-02-16': '除夕',
-  '2026-02-17': '初一',
-  '2026-02-18': '初二',
-  '2026-02-19': '初三',
-  '2026-02-20': '初四',
-  '2026-02-27': '和平紀念日補假',
-  '2026-02-28': '和平紀念日',
-  '2026-04-03': '清明節補假',
-  '2026-04-04': '兒童節',
-  '2026-04-05': '清明節',
-  '2026-04-06': '清明節補假',
-  '2026-05-01': '勞動節',
-  '2026-06-19': '端午節',
-  '2026-09-25': '中秋節',
-  '2026-09-28': '教師節',
-  '2026-10-09': '國慶日補假',
-  '2026-10-10': '國慶日',
-  '2026-10-25': '光復節',
-  '2026-10-26': '光復節補假',
-  '2026-12-25': '行憲紀念日',
-
-  '2027-01-01': '元旦',
-  '2027-02-05': '小年夜',
-  '2027-02-06': '除夕',
-  '2027-02-07': '初一',
-  '2027-02-08': '初二',
-  '2027-02-09': '初三',
-  '2027-02-10': '初四',
-  '2027-02-28': '和平紀念日',
-  '2027-04-04': '兒童節',
-  '2027-04-05': '清明節',
-  '2027-05-01': '勞動節',
-  '2027-06-09': '端午節',
-  '2027-09-15': '中秋節',
-  '2027-09-28': '教師節',
-  '2027-10-10': '國慶日',
-  '2027-10-25': '光復節',
-  '2027-12-25': '行憲紀念日'
-};
-
-const CAT_QUOTES = [
-  '🐈‍⬛ 喵～小貓幫你盯緊每一筆加班與班別津貼了！',
-  '🐾 伸個懶腰～左右滑動月曆就能看上下期喔！',
-  '🐟 今天的罐罐預算算好了嗎？點日期就能直接改！',
-  '🧶 慢慢來沒關係，小貓陪你一起算清楚每一小時～'
-];
-
-const INIT_REC = [{"id": "xw_1_31", "d": "2025-12-22", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_2_71", "d": "2025-12-23", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_3_103", "d": "2025-12-24", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_4_176", "d": "2025-12-29", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_5_208", "d": "2025-12-30", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_6_215", "d": "2025-12-31", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 3.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_7_238", "d": "2026-01-01", "raw": "", "tp": "weekday", "ot": 7.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_8_278", "d": "2026-01-02", "raw": "", "tp": "weekday", "ot": 4.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_9_317", "d": "2026-01-05", "raw": "", "tp": "weekday", "ot": 1.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_10_354", "d": "2026-01-06", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_11_384", "d": "2026-01-07", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_12_417", "d": "2026-01-08", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_13_449", "d": "2026-01-09", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_14_484", "d": "2026-01-12", "raw": "", "tp": "weekday", "ot": 0.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_15_526", "d": "2026-01-13", "raw": "", "tp": "weekday", "ot": 0.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_16_561", "d": "2026-01-14", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_17_595", "d": "2026-01-15", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_18_628", "d": "2026-01-16", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_19_661", "d": "2026-01-19", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_20_697", "d": "2026-01-20", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_21_724", "d": "2026-01-21", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 2.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_22_760", "d": "2026-01-22", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_23_824", "d": "2026-01-26", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_24_862", "d": "2026-01-27", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_25_923", "d": "2026-01-29", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_26_957", "d": "2026-01-30", "raw": "", "tp": "weekday", "ot": 0.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_27_997", "d": "2026-02-02", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_28_1031", "d": "2026-02-03", "raw": "", "tp": "weekday", "ot": 3.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_29_1068", "d": "2026-02-04", "raw": "", "tp": "weekday", "ot": 3.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_30_1103", "d": "2026-02-05", "raw": "", "tp": "weekday", "ot": 4.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_31_1131", "d": "2026-02-06", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_33_1182", "d": "2026-02-09", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_34_1212", "d": "2026-02-10", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_36_1248", "d": "2026-02-11", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_37_1275", "d": "2026-02-12", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_38_1280", "d": "2026-02-13", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_39_1333", "d": "2026-02-23", "raw": "", "tp": "weekday", "ot": 0.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_40_1361", "d": "2026-02-24", "raw": "", "tp": "weekday", "ot": 1.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_41_1396", "d": "2026-02-25", "raw": "", "tp": "weekday", "ot": 3.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_42_1427", "d": "2026-02-26", "raw": "", "tp": "weekday", "ot": 4.0, "minusOt": 5.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_43_1466", "d": "2026-03-02", "raw": "", "tp": "weekday", "ot": 3.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_44_1507", "d": "2026-03-03", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_45_1540", "d": "2026-03-04", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_46_1570", "d": "2026-03-05", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_47_1603", "d": "2026-03-06", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_48_1641", "d": "2026-03-09", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_49_1673", "d": "2026-03-10", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_50_1705", "d": "2026-03-11", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_51_1736", "d": "2026-03-12", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_52_1803", "d": "2026-03-16", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_53_1832", "d": "2026-03-17", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_54_1861", "d": "2026-03-18", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_55_1895", "d": "2026-03-19", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_56_1926", "d": "2026-03-20", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_57_1959", "d": "2026-03-23", "raw": "", "tp": "weekday", "ot": 0.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_58_1997", "d": "2026-03-24", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_59_2024", "d": "2026-03-25", "raw": "", "tp": "weekday", "ot": 1.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_60_2058", "d": "2026-03-26", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_61_2091", "d": "2026-03-27", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_62_2128", "d": "2026-03-30", "raw": "", "tp": "weekday", "ot": 0.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_63_2158", "d": "2026-03-31", "raw": "", "tp": "weekday", "ot": 1.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_64_2198", "d": "2026-04-01", "raw": "", "tp": "weekday", "ot": 2.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_65_2226", "d": "2026-04-02", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_66_2260", "d": "2026-04-03", "raw": "", "tp": "weekday", "ot": 8.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_67_2292", "d": "2026-04-07", "raw": "", "tp": "weekday", "ot": 2.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_68_2335", "d": "2026-04-08", "raw": "", "tp": "weekday", "ot": 2.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_69_2366", "d": "2026-04-09", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_70_2399", "d": "2026-04-10", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_71_2434", "d": "2026-04-13", "raw": "", "tp": "weekday", "ot": 0.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_72_2464", "d": "2026-04-14", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_73_2501", "d": "2026-04-15", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_74_2528", "d": "2026-04-16", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_75_2562", "d": "2026-04-17", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_76_2599", "d": "2026-04-20", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_77_2633", "d": "2026-04-21", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_78_2662", "d": "2026-04-22", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_79_2695", "d": "2026-04-23", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_80_2722", "d": "2026-04-24", "raw": "", "tp": "weekday", "ot": 2.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_81_2763", "d": "2026-04-27", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_82_2793", "d": "2026-04-28", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_83_2820", "d": "2026-04-29", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_84_2853", "d": "2026-04-30", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_85_2887", "d": "2026-05-04", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_86_2917", "d": "2026-05-05", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_87_2955", "d": "2026-05-06", "raw": "", "tp": "weekday", "ot": 2.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_88_2989", "d": "2026-05-07", "raw": "", "tp": "weekday", "ot": 3.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_89_3021", "d": "2026-05-08", "raw": "", "tp": "weekday", "ot": 0.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_90_3057", "d": "2026-05-11", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_91_3090", "d": "2026-05-12", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_92_3125", "d": "2026-05-13", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_93_3154", "d": "2026-05-14", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_94_3190", "d": "2026-05-15", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_95_3251", "d": "2026-05-19", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_96_3280", "d": "2026-05-20", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_97_3307", "d": "2026-05-21", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_98_3332", "d": "2026-05-22", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_99_3364", "d": "2026-05-25", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_100_3393", "d": "2026-05-26", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_101_3421", "d": "2026-05-27", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_102_3508", "d": "2026-06-01", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_103_3541", "d": "2026-06-02", "raw": "", "tp": "weekday", "ot": 2.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_104_3570", "d": "2026-06-03", "raw": "", "tp": "weekday", "ot": 0.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_105_3599", "d": "2026-06-04", "raw": "", "tp": "weekday", "ot": 1.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_106_3623", "d": "2026-06-05", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_107_3651", "d": "2026-06-08", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_108_3679", "d": "2026-06-09", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_109_3707", "d": "2026-06-10", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_110_3732", "d": "2026-06-11", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_111_3787", "d": "2026-06-15", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_112_3822", "d": "2026-06-16", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_113_3851", "d": "2026-06-17", "raw": "", "tp": "weekday", "ot": 0.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_114_3873", "d": "2026-06-18", "raw": "", "tp": "weekday", "ot": 0.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_115_3919", "d": "2026-06-22", "raw": "", "tp": "weekday", "ot": 1.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_116_3949", "d": "2026-06-23", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_117_3977", "d": "2026-06-24", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_118_4008", "d": "2026-06-25", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_119_4036", "d": "2026-06-26", "raw": "", "tp": "weekday", "ot": 1.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_120_4069", "d": "2026-06-29", "raw": "", "tp": "weekday", "ot": 0.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_121_4093", "d": "2026-06-30", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_122_4132", "d": "2026-07-01", "raw": "", "tp": "weekday", "ot": 3.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_123_4162", "d": "2026-07-02", "raw": "", "tp": "weekday", "ot": 1.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_124_4196", "d": "2026-07-03", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_125_4230", "d": "2026-07-06", "raw": "", "tp": "weekday", "ot": 0.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_126_4259", "d": "2026-07-07", "raw": "", "tp": "weekday", "ot": 0.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_127_4288", "d": "2026-07-08", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_128_4341", "d": "2026-07-09", "raw": "", "tp": "weekday", "ot": 0.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_130_4392", "d": "2026-07-13", "raw": "", "tp": "weekday", "ot": 1.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_131_4424", "d": "2026-07-14", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_132_4459", "d": "2026-07-15", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_133_4487", "d": "2026-07-16", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_134_4538", "d": "2026-07-18", "raw": "", "tp": "restday", "ot": 12.0, "minusOt": 4.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_135_4554", "d": "2026-07-19", "raw": "", "tp": "restday", "ot": 0.0, "minusOt": 16.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_136_4588", "d": "2026-07-20", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_137_4621", "d": "2026-07-21", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_138_4657", "d": "2026-07-22", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_139_4695", "d": "2026-07-23", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_140_4725", "d": "2026-07-24", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_141_4749", "d": "2026-07-25", "raw": "", "tp": "restday", "ot": 12.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_142_4821", "d": "2026-07-27", "raw": "", "tp": "weekday", "ot": 0.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_143_4854", "d": "2026-07-28", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_144_4890", "d": "2026-07-29", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_145_4921", "d": "2026-07-30", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_146_4953", "d": "2026-07-31", "raw": "", "tp": "weekday", "ot": 1.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_147_4994", "d": "2026-08-03", "raw": "", "tp": "weekday", "ot": 1.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_148_5028", "d": "2026-08-04", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_149_5065", "d": "2026-08-05", "raw": "", "tp": "weekday", "ot": 2.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_150_5099", "d": "2026-08-06", "raw": "", "tp": "weekday", "ot": 1.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_151_5134", "d": "2026-08-07", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_152_5169", "d": "2026-08-10", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_153_5202", "d": "2026-08-11", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_154_5238", "d": "2026-08-12", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_155_5268", "d": "2026-08-13", "raw": "", "tp": "weekday", "ot": 0.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_156_5298", "d": "2026-08-14", "raw": "", "tp": "weekday", "ot": 4.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_157_5339", "d": "2026-08-17", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_158_5370", "d": "2026-08-18", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_159_5404", "d": "2026-08-19", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_160_5435", "d": "2026-08-20", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_161_5475", "d": "2026-08-21", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_162_5521", "d": "2026-08-24", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_163_5555", "d": "2026-08-25", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_164_5591", "d": "2026-08-26", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_165_5620", "d": "2026-08-27", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_166_5656", "d": "2026-08-28", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_167_5695", "d": "2026-08-31", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_168_5732", "d": "2026-09-01", "raw": "", "tp": "weekday", "ot": 3.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_169_5770", "d": "2026-09-02", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_170_5804", "d": "2026-09-03", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_171_5842", "d": "2026-09-04", "raw": "", "tp": "weekday", "ot": 2.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_172_5881", "d": "2026-09-07", "raw": "", "tp": "weekday", "ot": 2.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_173_5919", "d": "2026-09-08", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_174_5951", "d": "2026-09-09", "raw": "", "tp": "weekday", "ot": 0.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_175_5985", "d": "2026-09-10", "raw": "", "tp": "weekday", "ot": 2.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_176_6021", "d": "2026-09-11", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_177_6057", "d": "2026-09-14", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_178_6090", "d": "2026-09-15", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_179_6123", "d": "2026-09-16", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_180_6154", "d": "2026-09-17", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_181_6226", "d": "2026-09-21", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_182_6258", "d": "2026-09-22", "raw": "", "tp": "weekday", "ot": 2.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_183_6290", "d": "2026-09-23", "raw": "", "tp": "weekday", "ot": 2.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_184_6360", "d": "2026-09-29", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_185_6389", "d": "2026-09-30", "raw": "", "tp": "weekday", "ot": 2.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_186_6426", "d": "2026-10-01", "raw": "", "tp": "weekday", "ot": 4.0, "minusOt": 0.5, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_187_6463", "d": "2026-10-02", "raw": "", "tp": "weekday", "ot": 3.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_188_6469", "d": "2026-10-03", "raw": "", "tp": "restday", "ot": 5.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_189_6512", "d": "2026-10-05", "raw": "", "tp": "weekday", "ot": 3.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_190_6548", "d": "2026-10-06", "raw": "", "tp": "weekday", "ot": 4.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_191_6585", "d": "2026-10-07", "raw": "", "tp": "weekday", "ot": 4.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_192_6620", "d": "2026-10-08", "raw": "", "tp": "weekday", "ot": 3.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_193_6623", "d": "2026-10-09", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 5.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_194_6661", "d": "2026-10-12", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_195_6696", "d": "2026-10-13", "raw": "", "tp": "weekday", "ot": 3.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_196_6730", "d": "2026-10-14", "raw": "", "tp": "weekday", "ot": 2.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_197_6763", "d": "2026-10-15", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_198_6803", "d": "2026-10-16", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_199_6832", "d": "2026-10-18", "raw": "", "tp": "restday", "ot": 4.0, "minusOt": 5.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_200_6868", "d": "2026-10-19", "raw": "", "tp": "weekday", "ot": 3.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_201_6898", "d": "2026-10-20", "raw": "", "tp": "weekday", "ot": 4.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_202_6931", "d": "2026-10-21", "raw": "", "tp": "weekday", "ot": 2.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_203_6963", "d": "2026-10-22", "raw": "", "tp": "weekday", "ot": 3.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_204_7036", "d": "2026-10-28", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 7.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_205_7065", "d": "2026-10-29", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 7.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_206_7102", "d": "2026-10-30", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 10.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_207_7130", "d": "2026-11-01", "raw": "", "tp": "restday", "ot": 12.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_208_7166", "d": "2026-11-02", "raw": "", "tp": "weekday", "ot": 4.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_209_7207", "d": "2026-11-03", "raw": "", "tp": "weekday", "ot": 4.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_210_7249", "d": "2026-11-04", "raw": "", "tp": "weekday", "ot": 3.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_211_7282", "d": "2026-11-05", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_212_7378", "d": "2026-11-09", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_213_7414", "d": "2026-11-10", "raw": "", "tp": "weekday", "ot": 3.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_214_7446", "d": "2026-11-11", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_215_7479", "d": "2026-11-12", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_216_7547", "d": "2026-11-16", "raw": "", "tp": "weekday", "ot": 3.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 2.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_217_7580", "d": "2026-11-17", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 2.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_218_7611", "d": "2026-11-18", "raw": "", "tp": "weekday", "ot": 0.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 2.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_219_7645", "d": "2026-11-19", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 2.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_220_7749", "d": "2026-11-24", "raw": "", "tp": "weekday", "ot": 3.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 4.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_221_7778", "d": "2026-11-25", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 2.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_222_7812", "d": "2026-11-26", "raw": "", "tp": "weekday", "ot": 1.5, "minusOt": 0.0, "lv": 0.0, "paidSick": 2.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_223_7841", "d": "2026-11-27", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 2.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": true, "memo": ""}, {"id": "xw_224_7875", "d": "2026-11-30", "raw": "", "tp": "weekday", "ot": 1.0, "minusOt": 0.0, "lv": 2.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_225_7915", "d": "2026-12-01", "raw": "", "tp": "weekday", "ot": 2.5, "minusOt": 0.0, "lv": 2.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_226_7951", "d": "2026-12-02", "raw": "", "tp": "weekday", "ot": 3.0, "minusOt": 0.0, "lv": 2.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_227_7993", "d": "2026-12-03", "raw": "", "tp": "weekday", "ot": 1.5, "minusOt": 0.0, "lv": 2.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_228_8025", "d": "2026-12-04", "raw": "", "tp": "weekday", "ot": 3.5, "minusOt": 0.0, "lv": 2.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_229_8048", "d": "2026-12-06", "raw": "", "tp": "restday", "ot": 6.0, "minusOt": 0.0, "lv": 0.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "xw_230_8082", "d": "2026-12-07", "raw": "", "tp": "weekday", "ot": 2.0, "minusOt": 0.0, "lv": 2.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "lv_2026-12-08", "d": "2026-12-08", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 2.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "lv_2026-12-09", "d": "2026-12-09", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 2.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "lv_2026-12-10", "d": "2026-12-10", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 2.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "lv_2026-12-14", "d": "2026-12-14", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 2.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "lv_2026-12-15", "d": "2026-12-15", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 2.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "lv_2026-12-16", "d": "2026-12-16", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 2.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "lv_2026-12-17", "d": "2026-12-17", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 2.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "lv_2026-12-18", "d": "2026-12-18", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 2.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "lv_2026-12-21", "d": "2026-12-21", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 2.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "lv_2026-12-22", "d": "2026-12-22", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 2.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "lv_2026-12-23", "d": "2026-12-23", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 2.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "lv_2026-12-24", "d": "2026-12-24", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 2.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "lv_2026-12-28", "d": "2026-12-28", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 2.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "lv_2026-12-29", "d": "2026-12-29", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 2.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}, {"id": "lv_2026-12-30", "d": "2026-12-30", "raw": "", "tp": "weekday", "ot": 0.0, "minusOt": 0.0, "lv": 2.0, "paidSick": 0.0, "halfSick": 0.0, "typhoonOff": false, "onTime": false, "memo": ""}];
-
-function safeGet(k){
-  try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e) { return null; }
-}
-function safeSet(k, v){
-  try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {}
-}
-
-function loadInitialRecs(){
-  const cur = safeGet(KEY_REC);
-  if(Array.isArray(cur) && cur.length > 0) return cur;
-  for(const k of PREV_KEYS){
-    const prev = safeGet(k);
-    if(Array.isArray(prev) && prev.length > 0) return prev;
-  }
-  return INIT_REC.slice();
-}
-
-let recs = loadInitialRecs();
-let cfg = Object.assign({}, DEF_CFG, safeGet(KEY_CFG) || {});
-let activeCycle = '2026-12';
-let pickedDate = null;
-let slideDx = 0;
-let quoteIdx = 0;
-
-function saveRecs(){ safeSet(KEY_REC, recs); }
-function saveCfg(){
-  cfg = {
-    base: Number(document.getElementById('cBase').value) || 0,
-    food: Number(document.getElementById('cFood').value) || 0,
-    night: Number(document.getElementById('cNight').value) || 0,
-    nightBaseDays: Number(document.getElementById('cNightDays').value) || 18,
-    hourly: Number(document.getElementById('cHourly').value) || 0,
-    rateMode: document.getElementById('cRateMode').value || '134',
-    meal: Number(document.getElementById('cMeal').value) || 0,
-    deduct: Number(document.getElementById('cDeduct').value) || 0
-  };
-  safeSet(KEY_CFG, cfg);
-  render();
-}
-function resetCfg(){
-  cfg = Object.assign({}, DEF_CFG);
-  safeSet(KEY_CFG, cfg);
-  render();
-}
-
-function rotateCatQuote(){
-  const el = document.getElementById('catMoodQuote');
-  if(!el) return;
-  quoteIdx = (quoteIdx + 1) % CAT_QUOTES.length;
-  el.textContent = CAT_QUOTES[quoteIdx];
-}
-
-function switchPane(p){
-  ['cal','ym','slip'].forEach(k=>{
-    document.getElementById('t_'+k).classList.toggle('on', k===p);
-    document.getElementById('p_'+k).classList.toggle('on', k===p);
-  });
-  rotateCatQuote();
-}
-
-function fmtDate(y, m, d){
-  return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-}
-function getHolidayName(dStr){
-  return TW_HOLIDAYS[dStr] || '';
-}
-function isHolidayOrWeekend(dStr, dt){
-  const dow = dt.getDay();
-  return dow === 0 || dow === 6 || Boolean(TW_HOLIDAYS[dStr]);
-}
-function getCycleOf(dStr){
-  const [y, m, d] = dStr.split('-').map(Number);
-  if(d >= 11){
-    const nm = m === 12 ? 1 : m + 1;
-    const ny = m === 12 ? y + 1 : y;
-    return `${ny}-${String(nm).padStart(2,'0')}`;
-  }
-  return `${y}-${String(m).padStart(2,'0')}`;
-}
-function shiftCycleStr(cStr, delta){
-  const [y, m] = cStr.split('-').map(Number);
-  const dt = new Date(y, m - 1 + delta, 1);
-  return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}`;
-}
-function getCycleRange(cStr){
-  const [y, m] = cStr.split('-').map(Number);
-  const pm = m === 1 ? 12 : m - 1;
-  const py = m === 1 ? y - 1 : y;
-  return {
-    start: new Date(py, pm - 1, 11),
-    end: new Date(y, m - 1, 10),
-    label: `${py}/${pm}/11～${y}/${m}/10`
-  };
-}
-
-function onSelectCycle(){
-  activeCycle = document.getElementById('cSel').value;
-  pickedDate = null;
-  slideDx = 0;
-  render();
-}
-
-function stepCycle(delta){
-  activeCycle = shiftCycleStr(activeCycle, delta);
-  pickedDate = null;
-  slideDx = delta > 0 ? 28 : -28;
-  rotateCatQuote();
-  render();
-}
-
-(function initSwipe(){
-  const card = document.getElementById('calSwipeCard');
-  let startX = 0, startY = 0, tracking = false;
-
-  card.addEventListener('touchstart', function(e){
-    if(!e.touches || e.touches.length !== 1) return;
-    startX = e.touches[0].clientX;
-    startY = e.touches[0].clientY;
-    tracking = true;
-  }, { passive: true });
-
-  card.addEventListener('touchend', function(e){
-    if(!tracking || !e.changedTouches || e.changedTouches.length !== 1) return;
-    tracking = false;
-    const dx = e.changedTouches[0].clientX - startX;
-    const dy = e.changedTouches[0].clientY - startY;
-    if(Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.3){
-      if(dx < 0) stepCycle(1);
-      else stepCycle(-1);
-    }
-  }, { passive: true });
-})();
-
-(function initSlipSwipe(){
-  const slipEl = document.getElementById('slipView');
-  if(!slipEl) return;
-  let startX = 0, startY = 0, tracking = false;
-
-  slipEl.addEventListener('touchstart', function(e){
-    if(!e.touches || e.touches.length !== 1) return;
-    startX = e.touches[0].clientX;
-    startY = e.touches[0].clientY;
-    tracking = true;
-  }, { passive: true });
-
-  slipEl.addEventListener('touchend', function(e){
-    if(!tracking || !e.changedTouches || e.changedTouches.length !== 1) return;
-    tracking = false;
-    const dx = e.changedTouches[0].clientX - startX;
-    const dy = e.changedTouches[0].clientY - startY;
-    if(Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.3){
-      if(dx < 0) stepCycle(1);
-      else stepCycle(-1);
-    }
-  }, { passive: true });
-})();
-
-function isTyphoonRecord(r){
-  if(r && r.typhoonOff) return true;
-  const txt = `${(r && r.memo) || ''} ${(r && r.raw) || ''}`;
-  return txt.includes('颱風假');
-}
-
-function isOnTimeRecord(r){
-  if(r && r.onTime) return true;
-  const txt = `${(r && r.memo) || ''} ${(r && r.raw) || ''}`;
-  return txt.includes('準');
-}
-
-function syncOnTimePillStyle(){
-  const chk = document.getElementById('eOnTime');
-  const pill = document.getElementById('onTimePillLabel');
-  if(!chk || !pill) return;
-  pill.classList.toggle('on', !!chk.checked);
-}
-
-function applyQuickShortcut(dStr, kind){
-  const otInp = document.getElementById('eOt');
-  const mnInp = document.getElementById('eMinusOt');
-  const lvInp = document.getElementById('eLv');
-  const psInp = document.getElementById('ePaidSick');
-  const hsInp = document.getElementById('eHalfSick');
-  const mmInp = document.getElementById('eMemo');
-  const okHid = document.getElementById('eOnTimeFlag');
-  const tyHid = document.getElementById('eTyphoon');
-  if(!otInp || !lvInp || !psInp || !hsInp || !mmInp || !okHid || !tyHid) return;
-
-  if(kind === 'ontime'){
-    otInp.value = 0;
-    if(mnInp) mnInp.value = 0;
-    lvInp.value = 0;
-    psInp.value = 0;
-    hsInp.value = 0;
-    okHid.value = '1';
-    tyHid.value = '0';
-    mmInp.value = '準時';
-    saveDay(dStr, false, true);
-  } else if(kind === 'special'){
-    otInp.value = 0;
-    if(mnInp) mnInp.value = 0;
-    lvInp.value = 8;
-    psInp.value = 0;
-    hsInp.value = 0;
-    okHid.value = '0';
-    tyHid.value = '0';
-    mmInp.value = '特休';
-    saveDay(dStr, false, false, false, true);
-  } else if(kind === 'sick'){
-    otInp.value = 0;
-    if(mnInp) mnInp.value = 0;
-    lvInp.value = 0;
-    psInp.value = 0;
-    hsInp.value = 0;
-    okHid.value = '0';
-    tyHid.value = '0';
-    mmInp.value = '病假';
-    saveDay(dStr, false, false, true);
-  } else if(kind === 'typhoon'){
-    otInp.value = 0;
-    if(mnInp) mnInp.value = 0;
-    lvInp.value = 0;
-    psInp.value = 0;
-    hsInp.value = 0;
-    okHid.value = '0';
-    tyHid.value = '1';
-    mmInp.value = '颱風假';
-    saveDay(dStr, true, false);
-  }
-}
-
-function pickDate(dStr){
-  pickedDate = dStr;
-  const dt = new Date(dStr + 'T12:00:00');
-  const wdName = ['日','一','二','三','四','五','六'][dt.getDay()];
-  const holName = getHolidayName(dStr);
-  const dayRecs = recs.filter(r => r.d === dStr);
-
-  const ot = dayRecs.reduce((a,b)=>a+(b.ot||0),0);
-  const minusOt = dayRecs.reduce((a,b)=>a+(b.minusOt||0),0);
-  const lv = dayRecs.reduce((a,b)=>a+(b.lv||0),0);
-  const paidSick = dayRecs.reduce((a,b)=>a+(b.paidSick||0),0);
-  const halfSick = dayRecs.reduce((a,b)=>a+(b.halfSick||0),0);
-  const isTy = dayRecs.some(isTyphoonRecord);
-  const isSpQuick = dayRecs.some(isQuickSpecialRecord);
-  const isOk = !isTy && ot === 0 && dayRecs.some(isOnTimeRecord);
-  const memo = dayRecs.map(b=>b.memo).filter(Boolean).join(' / ');
-
-  document.getElementById('calEditor').innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-      <div style="font-weight:800;font-size:14px;">🐱 ${dStr}（週${wdName}${holName ? ' · 🎌 '+holName : ''}）記帳中</div>
-      ${dayRecs.length>0 ? `<button type="button" onclick="clearDay('${dStr}')" style="font-size:11px;padding:3px 8px;border-radius:8px;border:1px solid #fca5a5;background:#fee2e2;color:#b91c1c;cursor:pointer;">清空當日</button>` : ''}
-    </div>
-    <div class="quick-bar">
-      <button type="button" class="q-btn ok ${isOk?'active':''}" onclick="applyQuickShortcut('${dStr}','ontime')">😺 準時</button>
-      <button type="button" class="q-btn sp" onclick="applyQuickShortcut('${dStr}','special')">🌿 特休</button>
-      <button type="button" class="q-btn sk" onclick="applyQuickShortcut('${dStr}','sick')">🩺 病假</button>
-      <button type="button" class="q-btn ty" onclick="applyQuickShortcut('${dStr}','typhoon')">🌀 颱風假</button>
-    </div>
-
-    <div class="ed-grid">
-      <div class="ed-field"><label>🔥 加班時數 +H</label><input type="number" step="0.5" min="0" id="eOt" value="${ot}"></div>
-      <div class="ed-field"><label>➖ 欠時數 -H</label><input type="number" step="0.5" min="0" id="eMinusOt" value="${minusOt}"></div>
-      <div class="ed-field"><label>🌿 特休時數（H）</label><input type="number" step="0.5" min="0" id="eLv" value="${lv}"></div>
-      <div class="ed-field"><label>🩺 全薪病假（H）</label><input type="number" step="0.5" min="0" id="ePaidSick" value="${paidSick}"></div>
-      <div class="ed-field"><label>💊 半薪病假（H）</label><input type="number" step="0.5" min="0" id="eHalfSick" value="${halfSick}"></div>
-      <div class="ed-field"><label>📝 備註</label><input type="text" id="eMemo" value="${esc(memo)}"></div>
-    </div>
-    <input type="hidden" id="eTyphoon" value="${isTy ? '1' : '0'}"><input type="hidden" id="eOnTimeFlag" value="${isOk ? '1' : '0'}"><input type="hidden" id="eSpQuick" value="${isSpQuick ? '1' : '0'}">
-    <div class="row" style="margin-top:10px;">
-      <button type="button" class="btn" id="btnSaveDay" onclick="saveDay('${dStr}')">🐾 儲存並同步小貓薪資</button>
-      <span id="saveToast" style="display:none;background:#dcfce7;color:#15803d;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:800;">🐾 喵～已儲存並同步薪資！</span>
-    </div>
-  `;
-  const bSave = document.getElementById('btnSaveDay');
-  if(bSave){
-    bSave.onclick = function(){ saveDay(dStr); };
-  }
-  slideDx = 0;
-  const kLbl = document.getElementById('curStorageKeyLabel'); if(kLbl) kLbl.textContent = KEY_REC;
-  renderCalendarGrid();
-}
-
-function isQuickSickRecord(r){
-  if(r && r.sickOff) return true;
-  const txt = `${(r && r.memo) || ''} ${(r && r.raw) || ''}`;
-  return txt.trim() === '病假';
-}
-
-function isQuickSpecialRecord(r){
-  if(r && typeof r.spQuick === 'boolean') return r.spQuick;
-  const txt = `${(r && r.memo) || ''} ${(r && r.raw) || ''}`;
-  return txt.trim() === '特休' && Number(r && r.lv) === 8;
-}
-
-function saveDay(dStr, forceTyphoon, forceOnTime, forceSick, forceSpQuick){
-  const ot = parseFloat(document.getElementById('eOt').value) || 0;
-  const minusOt = parseFloat(document.getElementById('eMinusOt').value) || 0;
-  const lv = parseFloat(document.getElementById('eLv').value) || 0;
-  const paidSick = parseFloat(document.getElementById('ePaidSick').value) || 0;
-  const halfSick = parseFloat(document.getElementById('eHalfSick').value) || 0;
-  const onTimeFlagEl = document.getElementById('eOnTimeFlag');
-  const spQuickEl = document.getElementById('eSpQuick');
-  const onTimeChecked = (typeof forceOnTime === 'boolean')
-    ? forceOnTime
-    : (onTimeFlagEl ? onTimeFlagEl.value === '1' : false);
-  let memo = document.getElementById('eMemo').value.trim();
-  const typhoonOff = (typeof forceTyphoon === 'boolean')
-    ? forceTyphoon
-    : (memo.includes('颱風假') || document.getElementById('eTyphoon').value === '1');
-  const sickOff = (typeof forceSick === 'boolean')
-    ? forceSick
-    : (!typhoonOff && ot === 0 && paidSick === 0 && halfSick === 0 && memo === '病假');
-  const spQuick = (typeof forceSpQuick === 'boolean')
-    ? forceSpQuick
-    : (!typhoonOff && !sickOff && lv === 8 && (spQuickEl ? spQuickEl.value === '1' : memo === '特休'));
-  const onTime = !typhoonOff && !sickOff && ot === 0 && (onTimeChecked || memo.includes('準'));
-  if(onTime && !memo){
-    memo = '準時';
-  }
-  if(sickOff && !memo){
-    memo = '病假';
-  }
-  if(spQuick && !memo){
-    memo = '特休';
-  }
-
-  const dt = new Date(dStr + 'T12:00:00');
-  const isHolOrWknd = isHolidayOrWeekend(dStr, dt);
-
-  recs = recs.filter(r => r.d !== dStr);
-  if(ot > 0 || minusOt > 0 || lv > 0 || paidSick > 0 || halfSick > 0 || typhoonOff || sickOff || spQuick || onTime || memo){
-    recs.push({
-      id: 'd_' + dStr + '_' + Date.now(),
-      d: dStr,
-      raw: memo,
-      tp: isHolOrWknd ? 'restday' : 'weekday',
-      ot, minusOt, lv, paidSick, halfSick, typhoonOff, sickOff, spQuick, onTime, memo
-    });
-  }
-  saveRecs();
-  render();
-  pickDate(dStr);
-  const st = document.getElementById('saveToast');
-  if(st){
-    st.style.display = 'inline-block';
-    setTimeout(()=>{ if(st) st.style.display = 'none'; }, 2000);
-  }
-}
-
-function clearDay(dStr){
-  recs = recs.filter(r => r.d !== dStr);
-  saveRecs();
-  render();
-  pickDate(dStr);
-  const st = document.getElementById('saveToast');
-  if(st){
-    st.style.display = 'inline-block';
-    setTimeout(()=>{ if(st) st.style.display = 'none'; }, 2000);
-  }
-}
-
-function hasReportedOtOrOnTime(arr){
-  const hasOt = arr.some(x => (x.ot || 0) > 0);
-  const hasOnTime = arr.some(isOnTimeRecord);
-  return hasOt || hasOnTime;
-}
-
-function calcPayroll(list){
-  const r1 = cfg.rateMode === 'frac' ? (4/3) : 1.34;
-  const r2 = cfg.rateMode === 'frac' ? (5/3) : 1.67;
-  const r3 = cfg.rateMode === 'frac' ? (8/3) : 2.67;
-
-  let wkOt = 0, rdOt = 0, minusOtSum = 0, wkPay = 0, rdPay = 0, mealCnt = 0, nightPay = 0, nightDaysSum = 0, halfSickH = 0, paidSickH = 0, lvH = 0, tyDays = 0, okDays = 0;
-
-  const byDate = {};
-  list.forEach(r => (byDate[r.d] = byDate[r.d] || []).push(r));
-
-  const rng = getCycleRange(activeCycle);
-  const cur = new Date(rng.start.getTime());
-  while(cur <= rng.end){
-    const dStr = fmtDate(cur.getFullYear(), cur.getMonth() + 1, cur.getDate());
-    const arr = byDate[dStr] || [];
-    const isTy = arr.some(isTyphoonRecord);
-    if(isTy){
-      tyDays += 1;
-    }
-    const isHolOrWknd = isHolidayOrWeekend(dStr, cur);
-    const isQkSick = arr.some(isQuickSickRecord);
-    const dayOt = arr.reduce((a,b)=>a+(b.ot||0),0);
-    const dayOnTime = !isTy && !isQkSick && dayOt === 0 && arr.some(isOnTimeRecord);
-    if(dayOnTime){
-      okDays += 1;
-    }
-
-    const dayLeave = arr.reduce((a,b)=>a+(b.lv||0)+(b.paidSick||0)+(b.halfSick||0),0);
-    if(!isHolOrWknd && !isTy && !isQkSick && dayLeave < 8){
-      const ratio = Math.max(0, 8 - dayLeave) / 8;
-      nightPay += cfg.night * ratio;
-      nightDaysSum += ratio;
-    }
-    cur.setDate(cur.getDate() + 1);
-  }
-
-  nightPay = Math.round(nightPay);
-  nightDaysSum = Math.round(nightDaysSum * 100) / 100;
-
-  // 第二步：用算出的當期班別津貼總額反推換算時薪（若未手動指定固定時薪）
-  const autoHourly = Math.round(((cfg.base + cfg.food + nightPay) / 240) * 100) / 100;
-  const hourly = cfg.hourly > 0 ? cfg.hourly : autoHourly;
-
-  // 第三步：依換算出的時薪計算加班費與誤餐費
-  list.forEach(r => {
-    lvH += (r.lv || 0);
-    paidSickH += (r.paidSick || 0);
-    halfSickH += (r.halfSick || 0);
-    minusOtSum += (r.minusOt || 0);
-
-    const dt = new Date(r.d + 'T12:00:00');
-    const isHolOrWknd = isHolidayOrWeekend(r.d, dt);
-    const h = r.ot || 0;
-    if(isHolOrWknd){
-      rdOt += h;
-      const h1 = Math.min(h, 2), h2 = Math.min(Math.max(0,h-2), 6), h3 = Math.max(0,h-8);
-      rdPay += Math.round(hourly * (h1*r1 + h2*r2 + h3*r3));
-      if(h >= 10) mealCnt += 2;
-      else if(h >= 4) mealCnt += 1;
-    } else {
-      wkOt += h;
-      const h1 = Math.min(h, 2), h2 = Math.max(0,h-2);
-      wkPay += Math.round(hourly * (h1*r1 + h2*r2));
-      if(h >= 2) mealCnt += 1;
-    }
-  });
-  const sickDed = Math.round(((cfg.base + cfg.food) / 240) * halfSickH * 0.5);
-  const totOt = wkOt + rdOt;
-  const totOtPay = wkPay + rdPay;
-  const freeHrs = Math.min(46, totOt);
-  const taxHrs = Math.max(0, totOt - 46);
-  let taxOtPay = 0, freeOtPay = totOtPay;
-  if(totOt > 46){
-    taxOtPay = Math.round(totOtPay * (taxHrs / totOt));
-    freeOtPay = totOtPay - taxOtPay;
-  }
-  const mealPay = mealCnt * cfg.meal;
-  const taxableSum = cfg.base + nightPay + taxOtPay + mealPay - sickDed;
-  const taxFreeSum = cfg.food + freeOtPay;
-  const net = taxableSum + taxFreeSum - cfg.deduct;
-
-  return {
-    hourly, wkOt, rdOt, minusOtSum, totOt, lvH, paidSickH, halfSickH, tyDays, okDays, sickDed,
-    nightPay, nightDaysSum, mealCnt, mealPay, freeHrs, taxHrs, freeOtPay, taxOtPay,
-    taxableSum, taxFreeSum, net
-  };
-}
-
-function renderCalendarGrid(){
-  const rng = getCycleRange(activeCycle);
-  document.getElementById('calHeading').textContent = `🐾 ${rng.label}`;
-
-  const grid = document.getElementById('calGrid');
-  grid.classList.remove('grid-anim');
-  if(slideDx !== 0){
-    grid.style.setProperty('--slide-dx', slideDx + 'px');
-    void grid.offsetWidth;
-    grid.classList.add('grid-anim');
-  }
-
-  let html = ['日','一','二','三','四','五','六'].map((d,i)=>`<div class="dow ${i===0||i===6?'wknd':''}">${d}</div>`).join('');
-
-  const startDow = rng.start.getDay();
-  for(let i=0;i<startDow;i++) html += `<div class="day empty"></div>`;
-
-  const cur = new Date(rng.start.getTime());
-  while(cur <= rng.end){
-    const y = cur.getFullYear(), m = cur.getMonth() + 1, d = cur.getDate();
-    const dStr = fmtDate(y, m, d);
-    const isWknd = cur.getDay() === 0 || cur.getDay() === 6;
-    const holName = getHolidayName(dStr);
-    const isHolOrWknd = isWknd || Boolean(holName);
-    const dr = recs.filter(r => r.d === dStr);
-
-    const ot = dr.reduce((a,b)=>a+(b.ot||0),0);
-    const mn = dr.reduce((a,b)=>a+(b.minusOt||0),0);
-    const lv = dr.reduce((a,b)=>a+(b.lv||0),0);
-    const pSick = dr.reduce((a,b)=>a+(b.paidSick||0),0);
-    const hSick = dr.reduce((a,b)=>a+(b.halfSick||0),0);
-    const isTy = dr.some(isTyphoonRecord);
-    const isOk = !isTy && ot === 0 && dr.some(isOnTimeRecord);
-    const memoText = dr.map(b=>b.memo).filter(Boolean).join(' / ');
-
-    const isQkSick = dr.some(isQuickSickRecord);
-    const isQkSp = dr.some(isQuickSpecialRecord);
-    let tags = '';
-    if(holName) tags += `<div class="b-hol">🎌${esc(holName)}</div>`;
-    if(ot > 0) tags += `<div class="${isHolOrWknd?'b-rd':'b-ot'}">+${ot}H</div>`;
-    if(isOk) tags += `<div class="b-ok">😺 準時</div>`;
-    if(mn > 0) tags += `<div class="b-mn">-${mn}H</div>`;
-    if(isQkSp) tags += `<div class="b-sp">🌿 特休</div>`;
-    else if(lv > 0) tags += `<div class="b-sp">🌿 特休 ${lv}H</div>`;
-    if(isQkSick) tags += `<div class="b-sk">🩺 病假</div>`;
-    if(pSick > 0) tags += `<div class="b-sk">🩺 全薪病假 ${pSick}H</div>`;
-    if(hSick > 0) tags += `<div class="b-sk">💊 半薪病假 ${hSick}H</div>`;
-    if(isTy) tags += `<div class="b-ty">🌀 颱風假</div>`;
-    if(memoText && memoText !== '準' && memoText !== '準時' && memoText !== '特休' && memoText !== '病假' && memoText !== '颱風假') {
-      tags += `<div class="b-memo-txt">${esc(memoText)}</div>`;
-    }
-    
-
-    const mTag = (d === 11 || d === 1) ? `<span class="d-m">${m}月</span>` : '';
-    const bgClass = holName ? 'hol-bg' : (isWknd ? 'wknd-bg' : '');
-    html += `<div class="day ${bgClass} ${pickedDate===dStr?'sel':''}" onclick="pickDate('${dStr}')"><div class="d-top"><span>${d}</span>${mTag}</div>${tags}</div>`;
-    cur.setDate(cur.getDate() + 1);
-  }
-  grid.innerHTML = html;
-}
-
-function render(){
-  document.getElementById('cBase').value = cfg.base;
-  document.getElementById('cFood').value = cfg.food;
-  document.getElementById('cNight').value = cfg.night;
-  document.getElementById('cNightDays').value = cfg.nightBaseDays || 18;
-  document.getElementById('cHourly').value = cfg.hourly;
-  document.getElementById('cRateMode').value = cfg.rateMode || '134';
-  document.getElementById('cMeal').value = cfg.meal;
-  document.getElementById('cDeduct').value = cfg.deduct;
-
-  const sel = document.getElementById('cSel');
-  const cSet = new Set(['2026-10','2026-11','2026-12','2027-01', activeCycle]);
-  recs.forEach(r => cSet.add(getCycleOf(r.d)));
-  sel.innerHTML = Array.from(cSet).sort().map(c => `<option value="${c}" ${c===activeCycle?'selected':''}>${getCycleRange(c).label}</option>`).join('');
-
-  const list = recs.filter(r => getCycleOf(r.d) === activeCycle);
-  const p = calcPayroll(list);
-
-  document.getElementById('qPill').textContent = `🐾 已報 ${p.totOt} / 46H`;
-  document.getElementById('qPill').style.background = p.totOt > 46 ? '#ef4444' : (p.totOt >= 40 ? '#f59e0b' : '#22c55e');
-  document.getElementById('topNet').textContent = `🐟 實領：${p.net.toLocaleString()} 元`;
-  document.getElementById('calNetInline').textContent = `🐟 當期實領：${p.net.toLocaleString()} 元`;
-
-  const kLbl = document.getElementById('curStorageKeyLabel'); if(kLbl) kLbl.textContent = KEY_REC;
-  renderCalendarGrid();
-
-  const ym = {};
-  recs.forEach(r => {
-    const k = r.d.slice(0,7);
-    if(!ym[k]) ym[k] = { wk:0, rd:0, mn:0 };
-    const dt = new Date(r.d + 'T12:00:00');
-    const isHolOrWknd = isHolidayOrWeekend(r.d, dt);
-    if(isHolOrWknd) ym[k].rd += (r.ot||0);
-    else ym[k].wk += (r.ot||0);
-    ym[k].mn += (r.minusOt||0);
-  });
-  let tWk=0, tRd=0, tMn=0;
-  document.getElementById('ymBody').innerHTML = Object.keys(ym).sort().map(k => {
-    const v = ym[k]; tWk += v.wk; tRd += v.rd; tMn += v.mn;
-    return `<tr style="cursor:pointer;" onclick="jumpYm('${k}')"><td><b>🐱 ${k.replace('-','/')}</b></td><td>${v.wk}H</td><td>${v.rd}H</td><td style="color:#2563eb;">-${v.mn}H</td><td><b>${v.wk+v.rd+v.mn}H</b></td></tr>`;
-  }).join('') + `<tr class="tot"><td>🐾 全部合計</td><td>${tWk}H</td><td>${tRd}H</td><td>-${tMn}H</td><td>${tWk+tRd+tMn}H</td></tr>`;
-
-  const nightDays = String(p.nightDaysSum).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
-  document.getElementById('slipView').innerHTML = `
-    <div class="slip-top">
-      <span>🐟 ${activeCycle.replace('-','/')} 小貓預估薪資單</span>
-      <span class="slip-badge">時薪 ${p.hourly} 元</span>
-    </div>
-    <div class="sec-bar sec-org"><span>🔥 應稅薪資（合計）</span><span>${p.taxableSum.toLocaleString()}</span></div>
-    <div class="s-row"><span>底薪：</span><span class="s-val">${cfg.base.toLocaleString()}</span></div>
-    <div class="s-row"><span>班別津貼（工作日出勤 ${nightDays} 天）：</span><span class="s-val">${p.nightPay.toLocaleString()}</span></div>
-    <div class="s-row"><span>應稅加班費（超額 ${p.taxHrs} H）：</span><span class="s-val">${p.taxOtPay.toLocaleString()}</span></div>
-    <div class="s-row"><span>應稅誤餐費（${p.mealCnt} 筆）：</span><span class="s-val">${p.mealPay.toLocaleString()}</span></div>
-    <div class="s-row"><span>半薪病假扣薪（${p.halfSickH} H）：</span><span class="s-val s-neg">-${p.sickDed.toLocaleString()}</span></div>
-
-    <div class="sec-bar sec-grn"><span>🌿 免稅薪資（合計）</span><span>${p.taxFreeSum.toLocaleString()}</span></div>
-    <div class="s-row"><span>伙食津貼：</span><span class="s-val">${cfg.food.toLocaleString()}</span></div>
-    <div class="s-row"><span>免稅加班費（額度內 ${p.freeHrs} H）：</span><span class="s-val">${p.freeOtPay.toLocaleString()}</span></div>
-
-    <div class="sec-bar sec-red"><span>🧶 代付代扣（合計）</span><span>-${cfg.deduct.toLocaleString()}</span></div>
-    <div class="s-row"><span>福利金 / 勞保 / 健保：</span><span class="s-val s-neg">-${cfg.deduct.toLocaleString()}</span></div>
-
-    <div class="net-card" style="gap:10px;align-items:center;">
-      <div style="min-width:0;flex:1;">
-        <div style="font-weight:900;font-size:13px;color:#1e3a5f;">🐈‍⬛ 預估實領總額（應稅＋免稅－代扣）</div>
-        <div style="font-size:11px;color:#4b5563;margin-top:5px;line-height:1.5;font-weight:700;">
-          <div>準時 ${p.okDays}天 ｜ 平日 ${p.wkOt}H ｜ 假日 ${p.rdOt}H ｜ 欠 -${p.minusOtSum}H</div>
-          <div>特休 ${p.lvH}H ｜ 病假 ${p.paidSickH + p.halfSickH}H ｜ 颱風 ${p.tyDays}天</div>
-        </div>
-      </div>
-      <div class="net-amt" style="white-space:nowrap;flex-shrink:0;">${p.net.toLocaleString()} 元</div>
-    </div>
-  `;
-}
-
-function jumpYm(ym){
-  activeCycle = ym;
-  pickedDate = null;
-  slideDx = 0;
-  render();
-  switchPane('cal');
-}
-
-function esc(s){
-  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-}
-
-
-function setBackupStatus(msg, isErr){
-  const el = document.getElementById('backupStatus');
-  if(!el) return;
-  const keySpan = `<span style="color:#b45309;">${KEY_REC}</span>`;
-  el.innerHTML = (isErr ? `<span style="color:#dc2626;font-weight:900;">⚠️ ${esc(msg)}</span>` : `<span style="color:#15803d;font-weight:900;">🐾 ${esc(msg)}</span>`) + `（目前鍵值：${keySpan}）`;
-}
-
-function exportBackupJson(){
-  try {
-    const payload = {
-      app: '小薇慵懶貓咪薪資助手',
-      version: 'v39',
-      exportedAt: new Date().toISOString(),
-      sourceKey: KEY_REC,
-      cfg: cfg,
-      recs: recs
+  <div class="cat-footer">🐾 喵～小薇今天也辛苦了，記得喝水跟伸懶腰喔！ 🐾</div>
+
+  <script>
+    const KEY_REC = 'lazy_cat_v39_recs';
+    const KEY_CFG = 'lazy_cat_v39_cfg';
+    const PREV_KEYS = ['lazy_cat_v38_recs', 'lazy_cat_v37_recs', 'lazy_cat_v36_recs', 'lazy_cat_v35_recs', 'lazy_cat_v34_recs', 'lazy_cat_v33_recs', 'lazy_cat_v32_recs', 'lazy_cat_v31_recs', 'lazy_cat_v30_recs', 'lazy_cat_v29_recs', 'lazy_cat_v28_recs', 'lazy_cat_v27_recs', 'lazy_cat_v26_recs', 'lazy_cat_v25_recs', 'lazy_cat_v24_recs', 'lazy_cat_v22_recs', 'lazy_cat_v21_recs', 'lazy_cat_v20_recs', 'lazy_cat_v19_recs', 'lazy_cat_v18_recs'];
+    const DEF_CFG = { base: 40388, food: 3000, night: 350, nightBaseDays: 18, hourly: 0, rateMode: '134', meal: 120, deduct: 2305 };
+    const TW_HOLIDAYS = {
+      '2025-01-01': '元旦', '2025-01-27': '小年夜', '2025-01-28': '除夕', '2025-01-29': '初一', '2025-01-30': '初二', '2025-01-31': '初三', '2025-02-28': '和平紀念日', '2025-04-03': '兒童節補假', '2025-04-04': '兒童/清明節', '2025-05-01': '勞動節', '2025-05-30': '端午節補假', '2025-05-31': '端午節', '2025-09-29': '教師節補假', '2025-10-06': '中秋節', '2025-10-10': '國慶日', '2025-10-24': '光復節補假', '2025-12-25': '行憲紀念日',
+      '2026-01-01': '元旦', '2026-02-16': '除夕', '2026-02-17': '初一', '2026-02-18': '初二', '2026-02-19': '初三', '2026-02-20': '初四', '2026-02-27': '和平紀念日補假', '2026-02-28': '和平紀念日', '2026-04-03': '清明節補假', '2026-04-04': '兒童節', '2026-04-05': '清明節', '2026-04-06': '清明節補假', '2026-05-01': '勞動節', '2026-06-19': '端午節', '2026-09-25': '中秋節', '2026-09-28': '教師節', '2026-10-09': '國慶日補假', '2026-10-10': '國慶日', '2026-10-25': '光復節', '2026-10-26': '光復節補假', '2026-12-25': '行憲紀念日',
+      '2027-01-01': '元旦', '2027-02-05': '小年夜', '2027-02-06': '除夕', '2027-02-07': '初一', '2027-02-08': '初二', '2027-02-09': '初三', '2027-02-10': '初四', '2027-02-28': '和平紀念日', '2027-04-04': '兒童節', '2027-04-05': '清明節', '2027-05-01': '勞動節', '2027-06-09': '端午節', '2027-09-15': '中秋節', '2027-09-28': '教師節', '2027-10-10': '國慶日', '2027-10-25': '光復節', '2027-12-25': '行憲紀念日'
     };
-    const jsonStr = JSON.stringify(payload, null, 2);
-    const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    const stamp = new Date().toISOString().slice(0,10);
-    a.href = url;
-    a.download = `小薇薪資助手備份-${stamp}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
-    setBackupStatus(`已匯出 ${recs.length} 筆排班/薪資紀錄與參數設定！`, false);
-  } catch(e) {
-    setBackupStatus('匯出失敗，請改用瀏覽器一般模式再試一次。', true);
-  }
-}
-
-function importBackupJson(evt){
-  const file = evt && evt.target && evt.target.files && evt.target.files[0];
-  if(!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e){
-    try {
-      const parsed = JSON.parse(String(e.target.result || '{}'));
-      const incomingRecs = Array.isArray(parsed.recs) ? parsed.recs : (Array.isArray(parsed) ? parsed : null);
-      if(!incomingRecs){
-        setBackupStatus('備份檔格式不正確，找不到紀錄陣列。', true);
-        return;
-      }
-      recs = incomingRecs;
-      if(parsed.cfg && typeof parsed.cfg === 'object'){
-        cfg = Object.assign({}, DEF_CFG, parsed.cfg);
-        safeSet(KEY_CFG, cfg);
-      }
-      saveRecs();
-      render();
-      setBackupStatus(`已還原 ${recs.length} 筆紀錄與參數設定！`, false);
-    } catch(err) {
-      setBackupStatus('無法讀取備份檔，請確認是否為有效的 .json 備份檔。', true);
-    } finally {
-      evt.target.value = '';
-    }
-  };
-  reader.readAsText(file, 'utf-8');
-}
-
-render();
-</script>
-</body>
-</html>
+    const CAT_QUOTES = [
+      '🐈‍⬛ 喵～小貓幫你盯緊每一筆加班與班別津貼了！',
+      '🐾 伸個懶腰～左右滑動月曆就能看上下期喔！',
+      '🐟 今天的罐罐預算算好了嗎？點日期就能直接改！',
+      '🧶 慢慢來沒關係，小貓陪你一起算清楚每一小時～'
+    ];
+    const INIT_REC = [{"id":"xw_1_31","d":"2025-12-22","raw":"","tp":"weekday","ot":0.0,"minusOt":0.0,"lv":0.0,"paidSick":0.0,"halfSick":0.0,"typhoonOff":false,"onTime":true,"memo":""},{"id":"xw_2_71","d":"2025-12-23","raw":"","tp":"weekday","ot":0.0,"minusOt":0.0,"lv":0.0,"paidSick":0.0,"halfSick":0.0,"typhoonOff":false,"onTime":true,"memo":""},{"id":"xw_3_103","d":"2025-12-24","raw":"","tp":"weekday","ot":0.0,"minusOt":0.0,"lv":0.0,"paidSick":0.0,"halfSick":0.0,"typhoonOff":false,"onTime":true,"memo":""},{"id":"xw_4_176","d":"2025-12-29","raw":"","tp":"weekday","ot":1.0,"minusOt":0.0,"lv":0.0,"paidSick":0.0,"halfSick":0.0,"typhoonOff":false,"onTime":false,"memo":""},{"id":"xw_5_208","d":"2025-12-30","raw":"","tp":"weekday","ot":0.0,"minusOt":0.0,"lv":0.0,"paidSick":0.0,"halfSick":0.0,"typhoonOff":false,"onTime":true,"memo":""},{"id":"xw_6_215","d":"2025-12-31","raw":"","tp":"weekday","ot":0.0,"minusOt":0.0,"lv":3.0,"paidSick":0.0,"halfSick":0.0,"typhoonOff":false,"onTime":false,"memo":""},{"id":"xw_7_238","d":"2026-01-01","raw":"","tp":"weekday","ot":7.0,"minusOt":0.0,"lv":0.0,"paidSick":0.0,"halfSick":0.0,"typhoonOff":false,"onTime":false,"memo":""},{"id":"xw_8_278","d":"2026-01-02","raw":"","tp":"weekday","ot":4.0,"minusOt":0.0,"lv":0.0,"paidSick":0.0,"halfSick":0.0,"typhoonOff":
