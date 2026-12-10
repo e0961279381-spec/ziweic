@@ -697,52 +697,50 @@
       grid.innerHTML = html;
     }
 
-    function renderYearOverview(){
-      const lbl = document.getElementById('yrRangeLabel');
-      if(lbl) lbl.textContent = `${activeYear}/1月~${activeYear}/12月`;
-
-      const wrap = document.getElementById('yearTableWrap');
-      if(wrap){
-        wrap.classList.remove('grid-anim');
-        if(yearSlideDx !== 0){
-          wrap.style.setProperty('--slide-dx', yearSlideDx + 'px');
-          void wrap.offsetWidth;
-          wrap.classList.add('grid-anim');
-        }
-      }
-
-      const months = [];
-      for(let m = 1; m <= 12; m++){
-        months.push({ ym: `${activeYear}-${String(m).padStart(2,'0')}`, label: `${m}月`, wk: 0, rd: 0, mn: 0 });
-      }
-      const map = {};
-      months.forEach(item => { map[item.ym] = item; });
-
-      recs.forEach(r => {
-        if(!r || !r.d || !r.d.startsWith(`${activeYear}-`)) return;
-        const k = r.d.slice(0, 7);
-        const item = map[k];
-        if(!item) return;
-        const dt = new Date(r.d + 'T12:00:00');
-        const isHolOrWknd = isHolidayOrWeekend(r.d, dt);
-        if(isHolOrWknd) item.rd += (r.ot || 0);
-        else item.wk += (r.ot || 0);
-        item.mn += (r.minusOt || 0);
-      });
-
-      let tWk = 0, tRd = 0, tMn = 0;
-      const rowsHtml = months.map(v => {
-        tWk += v.wk;
-        tRd += v.rd;
-        tMn += v.mn;
-        const rowSum = v.wk + v.rd - v.mn;
-        return `<tr style="cursor:pointer;" onclick="jumpYm('${v.ym}')"><td><b>🐱 ${v.label}</b></td><td>${v.wk}H</td><td>${v.rd}H</td><td style="color:#2563eb;">-${v.mn}H</td><td><b>${rowSum}H</b></td></tr>`;
-      }).join('');
-
-      const yearSum = tWk + tRd - tMn;
-      document.getElementById('ymBody').innerHTML = rowsHtml + `<tr class="tot"><td>🐾 年度合計</td><td>${tWk}H</td><td>${tRd}H</td><td>-${tMn}H</td><td>${yearSum}H</td></tr>`;
-      yearSlideDx = 0;
+function renderYearOverview(){
+  const lbl = document.getElementById('yrRangeLabel');
+  if(lbl) lbl.textContent = `${activeYear}/1月~${activeYear}/12月（11號~10號結算）`;
+  const wrap = document.getElementById('yearTableWrap');
+  if(wrap){
+    wrap.classList.remove('grid-anim');
+    if(yearSlideDx !== 0){
+      wrap.style.setProperty('--slide-dx', yearSlideDx + 'px');
+      void wrap.offsetWidth;
+      wrap.classList.add('grid-anim');
     }
+  }
+  const months = [];
+  for(let m = 1; m <= 12; m++){
+    const ym = `${activeYear}-${String(m).padStart(2,'0')}`;
+    const rng = getCycleRange(ym);
+    months.push({ ym, label: `${m}月`, subLabel: rng.label, wk: 0, rd: 0, mn: 0 });
+  }
+  const map = {};
+  months.forEach(item => { map[item.ym] = item; });
+  recs.forEach(r => {
+    if(!r || !r.d) return;
+    const cyc = getCycleOf(r.d);
+    if(!cyc.startsWith(`${activeYear}-`)) return;
+    const item = map[cyc];
+    if(!item) return;
+    const dt = new Date(r.d + 'T12:00:00');
+    const isHolOrWknd = isHolidayOrWeekend(r.d, dt);
+    if(isHolOrWknd) item.rd += (r.ot || 0);
+    else item.wk += (r.ot || 0);
+    item.mn += (r.minusOt || 0);
+  });
+  let tWk = 0, tRd = 0, tMn = 0;
+  const rowsHtml = months.map(v => {
+    tWk += v.wk;
+    tRd += v.rd;
+    tMn += v.mn;
+    const rowSum = v.wk + v.rd - v.mn;
+    return `<tr style="cursor:pointer;" onclick="jumpYm('${v.ym}')"><td><b>🐱 ${v.label}</b><div style="font-size:10px;color:#967259;">${v.subLabel}</div></td><td>${v.wk}H</td><td>${v.rd}H</td><td style="color:#2563eb;">-${v.mn}H</td><td><b>${rowSum}H</b></td></tr>`;
+  }).join('');
+  const yearSum = tWk + tRd - tMn;
+  document.getElementById('ymBody').innerHTML = rowsHtml + `<tr class="tot"><td>🐾 年度合計</td><td>${tWk}H</td><td>${tRd}H</td><td>-${tMn}H</td><td>${yearSum}H</td></tr>`;
+  yearSlideDx = 0;
+}
 
     function render(){
       document.getElementById('cBase').value = cfg.base;
